@@ -44,6 +44,111 @@ const logDir = path.join(projectRoot, "logs");
 fs.mkdirSync(logDir, { recursive: true });
 const logFile = path.join(logDir, `daily-${today}.log`);
 
+// ── 失败通知 ────────────────────────────────────────────────────
+// 为什么需要：这套流程的失败是**静默**的。预检在抓取之前就中止，不写空
+// 报告、不覆盖归档，线上安静停在前一天，页面上看不出任何异常。这个设计
+// 保护了数据，但也意味着除非主动查日志，否则不会知道它停了。
+//
+// 2026-11-19 到 20 实测：claude 命令行的 OAuth 过期，补跑网每 30 分钟
+// 试一次、连试了 19 次全挂，整整两天没有简报，而我直到被问起才发现。
+// 前三次（9/2、9/9、9/19）都是当天发现的，只少跑半天；这次隔了两天。
+//
+// 触发时机：连续失败满 2 次才弹。单次失败多半是网络抖动，下一轮补跑
+// （半小时后）自己就好了，为它弹窗属于狼来了。之后每 6 小时最多再提醒
+// 一次——补跑一天触发约 48 次，不限频会把通知中心刷爆。
+//
+// 计数**跨天累计**，只有成功才清零：11/19 的失败和 11/20 的失败是同一
+// 件事，按天重置会让每天的第 1 次失败都不触发。
+const NOTIFY_STATE = path.join(logDir, "notify-state.json");
+const NOTIFY_AFTER_FAILURES = 2;
+const NOTIFY_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+
+function readNotifyState() {
+  try {
+    return JSON.parse(fs.readFileSync(NOTIFY_STATE, "utf8"));
+  } catch {
+    // 文件不存在或被手改坏了都当作「从没失败过」——通知是辅助功能，
+    // 不该因为它自己的状态文件出问题而影响主流程
+    return { failures: 0, lastNotifiedAt: 0 };
+  }
+}
+
+function writeNotifyState(st) {
+  try {
+    fs.writeFileSync(NOTIFY_STATE, JSON.stringify(st, null, 2), "utf8");
+  } catch {
+    /* 写不进去就算了，不值得为此让整轮失败 */
+  }
+}
+
+/**
+ * 弹一条 macOS 通知。
+ *
+ * 用 osascript 而不是第三方工具，是为了不引入依赖。注意 launchd 启动的
+ * 进程属于用户的图形会话，所以这里能弹出来；首次弹出时 macOS 可能要求
+ * 在「系统设置 → 通知」里允许「脚本编辑器」发送通知。
+ *
+ * 不传 shell，参数走数组，省得为引号转义操心（消息文本里有中文和路径）。
+ */
+function notify(title, message) {
+  if (process.platform !== "darwin") return;
+  const esc = (t) => t.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  try {
+    spawnSync(
+      "osascript",
+      [
+        "-e",
+        `display notification "${esc(message)}" with title "${esc(title)}" sound name "Basso"`,
+      ],
+      { stdio: "ignore", timeout: 10_000 },
+    );
+  } catch {
+    /* 通知失败不该影响任何事 */
+  }
+}
+
+/** 从日志尾部认出失败类型，好把处理办法直接写进通知里 */
+function diagnose() {
+  let tail = "";
+  try {
+    tail = fs.readFileSync(logFile, "utf8").slice(-6000);
+  } catch {
+    /* 读不到就按未知处理 */
+  }
+  if (/OAuth session expired|未登录或登录已过期|Failed to authenticate/.test(tail)) {
+    return { kind: "auth", hint: "Claude 登录过期，在终端执行 claude auth login" };
+  }
+  if (/claude CLI timeout|大模型不可用/.test(tail)) {
+    return { kind: "llm", hint: "大模型没响应，可能是机器中途睡了或在限流" };
+  }
+  return { kind: "other", hint: `看 logs/daily-${today}.log` };
+}
+
+function noteFailure() {
+  const st = readNotifyState();
+  st.failures = (st.failures ?? 0) + 1;
+  const { kind, hint } = diagnose();
+  const due =
+    st.failures === NOTIFY_AFTER_FAILURES ||
+    (st.failures > NOTIFY_AFTER_FAILURES &&
+      Date.now() - (st.lastNotifiedAt ?? 0) >= NOTIFY_COOLDOWN_MS);
+  if (due) {
+    notify("简报没跑起来", `连续失败 ${st.failures} 次。${hint}`);
+    st.lastNotifiedAt = Date.now();
+    fs.appendFileSync(logFile, `[${now()}] 已弹通知（连续失败 ${st.failures} 次，${kind}）\n`);
+  }
+  st.lastKind = kind;
+  writeNotifyState(st);
+}
+
+function noteSuccess() {
+  const st = readNotifyState();
+  if ((st.failures ?? 0) >= NOTIFY_AFTER_FAILURES) {
+    notify("简报恢复了", `此前连续失败 ${st.failures} 次，这一轮已正常产出。`);
+  }
+  writeNotifyState({ failures: 0, lastNotifiedAt: 0 });
+}
+
 // ── 两道闸门 ────────────────────────────────────────────────────
 // 定时任务除了每天 08:00 的准点触发，还挂了一个每 30 分钟的 StartInterval
 // 作为补跑网（见 scripts/install.mjs）。launchd 会把睡眠期间错过的间隔触发
@@ -99,6 +204,7 @@ child.stderr.pipe(logStream);
 child.on("close", (code) => {
   if (code === 0) {
     fs.appendFileSync(logFile, `\n[${now()}] OK\n`);
+    noteSuccess();
 
     // Deploy to remote host (no-op if DEPLOY_HOST not set in .env.local).
     // Runs synchronously so the log captures the outcome, but a failure
@@ -133,11 +239,13 @@ child.on("close", (code) => {
     process.exit(0);
   } else {
     fs.appendFileSync(logFile, `\n[${now()}] FAILED: npm run daily exited ${code}\n`);
+    noteFailure();
     process.exit(1);
   }
 });
 
 child.on("error", (err) => {
   fs.appendFileSync(logFile, `\n[${now()}] FAILED to spawn: ${err.message}\n`);
+  noteFailure();
   process.exit(1);
 });

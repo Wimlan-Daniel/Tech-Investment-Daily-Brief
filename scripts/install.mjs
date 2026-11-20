@@ -218,8 +218,21 @@ function installMacOS(at) {
     <string>${logOut}</string>
     <key>StandardErrorPath</key>
     <string>${logErr}</string>
+    <!--
+      开机就跑。三个触发器里这个管的是「冷启动」那种情况。
+      2026-09-10 实测：机器前一晚关机，10:04 开机，launchd 这时才加载本任务。
+      08:00 那个整点触发早就过去了，任务当时根本没加载，launchd 不会补；
+      StartInterval 的计时又是从加载那一刻起算，所以要干等到 10:34。
+      开机到开跑白白隔了半小时，而用户要的是「打开电脑就做」。
+      （从睡眠唤醒不受影响——那种情况 launchd 会把睡着时错过的间隔补上，
+      只有关机再开机这条路径是空的。）
+
+      加这个不会导致乱跑：run-daily.mjs 开头两道闸门先过一遍——今天的报告
+      已存在就退出，当前时刻早于 08:00 也退出。所以早上 7 点开机不会跑，
+      下午开机发现早跑完了也不会重跑。
+    -->
     <key>RunAtLoad</key>
-    <false/>
+    <true/>
 </dict>
 </plist>
 `;
