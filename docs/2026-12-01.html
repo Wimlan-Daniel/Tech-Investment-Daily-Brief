@@ -1,0 +1,2258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前沿科技 · 投资简报 · 2026-12-01</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --bg-elevated: #ffffff;
+    --fg: #18181b;
+    --fg-soft: #3f3f46;
+    --muted: #71717a;
+    --rule: #e4e4e7;
+    --card: #f4f4f5;
+    --link: #1d4ed8;
+    --accent: #18181b;
+    --accent-fg: #fafaf9;
+    --rank-high-bg: #fee2e2;
+    --rank-high-fg: #991b1b;
+    --rank-mid-bg: #fef3c7;
+    --rank-mid-fg: #92400e;
+    --rank-low-bg: #e0e7ff;
+    --rank-low-fg: #3730a3;
+    --hero-grad-from: #fafaf9;
+    --hero-grad-to: #f4f4f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a0a0a;
+      --bg-elevated: #18181b;
+      --fg: #fafafa;
+      --fg-soft: #d4d4d8;
+      --muted: #a1a1aa;
+      --rule: #27272a;
+      --card: #18181b;
+      --link: #93c5fd;
+      --accent: #fafafa;
+      --accent-fg: #0a0a0a;
+      --rank-high-bg: rgba(239,68,68,0.18);
+      --rank-high-fg: #fca5a5;
+      --rank-mid-bg: rgba(245,158,11,0.18);
+      --rank-mid-fg: #fcd34d;
+      --rank-low-bg: rgba(99,102,241,0.18);
+      --rank-low-fg: #a5b4fc;
+      --hero-grad-from: #18181b;
+      --hero-grad-to: #0a0a0a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* ===== header ===== */
+  header.report-header { margin-bottom: 1.25rem; }
+  .eyebrow {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  h1.report-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 0.4rem 0 1.2rem;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .archive-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: 1px;
+  }
+  .archive-link:hover { color: var(--accent); border-bottom-style: solid; }
+  .hero-card {
+    background: linear-gradient(135deg, var(--hero-grad-from) 0%, var(--hero-grad-to) 100%);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.4rem;
+    border-radius: 0.6rem;
+  }
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .hero-headline {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0.35rem 0 0;
+    line-height: 1.45;
+    color: var(--fg);
+  }
+  .overview-card {
+    margin: 0.7rem 0 0;
+    padding: 0.7rem 1.1rem;
+    background: var(--card);
+    border-radius: 0.5rem;
+    border-left: 3px solid var(--muted);
+  }
+  .overview-card .eyebrow { display: block; margin-bottom: 0.3rem; }
+  .overview-text {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--fg-soft);
+  }
+
+  /* ===== primary tabs ===== */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin: 1.25rem 0 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: none;
+    border: none;
+    padding: 0.7rem 1.1rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-family: inherit;
+    transition: color 0.15s;
+  }
+  .tab:hover { color: var(--fg); }
+  .tab.active {
+    color: var(--fg);
+    border-bottom-color: var(--accent);
+  }
+  .tab .count {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-left: 0.4rem;
+    font-weight: 400;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ===== digest (AI 简报) — compact ===== */
+  .digest-category { margin-bottom: 1.1rem; }
+  .category-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin: 0 0 0.55rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .category-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--fg);
+    margin: 0;
+    letter-spacing: 0.05em;
+  }
+  .category-count {
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: var(--card);
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+  }
+  .brief-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  @media (min-width: 720px) {
+    .brief-list { grid-template-columns: 1fr 1fr; }
+  }
+  .brief {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    padding: 0.7rem 0.95rem;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .brief:hover {
+    border-color: var(--muted);
+    transform: translateY(-1px);
+  }
+  .brief-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.3rem;
+  }
+  .brief-source {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .brief-rank {
+    font-size: 0.7rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .brief-rank.high { background: var(--rank-high-bg); color: var(--rank-high-fg); }
+  .brief-rank.mid  { background: var(--rank-mid-bg);  color: var(--rank-mid-fg); }
+  .brief-rank.low  { background: var(--rank-low-bg);  color: var(--rank-low-fg); }
+  .brief-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin: 0 0 0.3rem;
+    line-height: 1.35;
+  }
+  .brief-title a { color: var(--fg); text-decoration: none; }
+  .brief-title a:hover { color: var(--link); text-decoration: underline; }
+  .brief-summary {
+    margin: 0;
+    color: var(--fg-soft);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .editor-card {
+    background: var(--card);
+    border-left: 3px solid var(--muted);
+    border-radius: 0.5rem;
+    padding: 1rem 1.3rem;
+    margin: 1.5rem 0 1.2rem;
+  }
+  .editor-card .eyebrow { display: block; margin-bottom: 0.4rem; }
+  .editor-text {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--fg);
+  }
+  .sample-more {
+    margin: 1rem 0 0;
+    padding-top: 0.7rem;
+    border-top: 1px dashed var(--rule);
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ===== 关于本项目页 ===== */
+  .about { max-width: 46rem; }
+  .about-title { font-size: 1.5rem; font-weight: 680; margin: 0.2rem 0 0.8rem; letter-spacing: -0.01em; }
+  .about-lead {
+    font-size: 1rem; line-height: 1.85; color: var(--fg-soft);
+    background: var(--card); border-left: 3px solid var(--accent);
+    padding: 0.9rem 1.1rem; margin: 0 0 1.6rem; border-radius: 0 6px 6px 0;
+  }
+  .about-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin: 0 0 1.5rem;
+  }
+  .about-link {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: var(--bg-elevated);
+    text-decoration: none;
+  }
+  .about-link:hover { border-color: var(--link); }
+  .about-link-label {
+    display: block; font-size: 0.9rem; font-weight: 620;
+    color: var(--link); margin-bottom: 0.15rem;
+  }
+  .about-link-url {
+    display: block; font-size: 0.72rem; color: var(--muted);
+    word-break: break-all; line-height: 1.4;
+  }
+  .about-link-note {
+    display: block; font-size: 0.75rem; color: var(--fg-soft); margin-top: 0.25rem;
+  }
+  @media (max-width: 600px) {
+    .about-links { grid-template-columns: 1fr; }
+  }
+
+  .about-h {
+    font-size: 1.06rem; font-weight: 650; margin: 1.7rem 0 0.6rem;
+    padding-bottom: 0.35rem; border-bottom: 1px solid var(--rule);
+  }
+  .about-p { font-size: 0.94rem; line-height: 1.9; color: var(--fg-soft); margin: 0 0 0.85rem; }
+  .about-list { margin: 0 0 0.9rem; padding-left: 1.3rem; }
+  .about-list li { font-size: 0.94rem; line-height: 1.85; color: var(--fg-soft); margin-bottom: 0.4rem; }
+  .about-table {
+    width: 100%; border-collapse: collapse; margin: 0.5rem 0 1.2rem;
+    font-size: 0.88rem; display: block; overflow-x: auto;
+  }
+  .about-table th, .about-table td {
+    border: 1px solid var(--rule); padding: 0.5rem 0.7rem;
+    text-align: left; vertical-align: top; line-height: 1.7;
+  }
+  .about-table th { background: var(--card); font-weight: 620; white-space: nowrap; }
+  .about-table td:first-child { white-space: nowrap; font-weight: 550; color: var(--fg); }
+  .about-table td { color: var(--fg-soft); }
+  .about-note {
+    margin: 1.6rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--rule);
+    font-size: 0.8rem; color: var(--muted);
+  }
+
+  /* ===== 打印 / 导出 PDF =====
+     网页靠标签页切换，未激活的板块被 display:none 藏起来。直接打印会只剩
+     当前一页，其余全部消失。所以打印时把所有板块展开、隐藏交互控件，并在
+     每个板块前插入标题和分页符，让 PDF 有清晰的章节结构。 */
+  @media print {
+    /* 标签栏保留——它是这份 PDF 来自网页最直观的证据。做成静态导航条，
+       出现在每页顶部（position: fixed 在打印时会被浏览器重复到每页）。*/
+    .sub-tabs, .source-tabs, .trading-group-tab { display: none !important; }
+    .tabs {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      padding: 0 0 0.5rem;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 1.2rem;
+    }
+    .tabs .tab {
+      border: none !important;
+      background: none !important;
+      color: #999 !important;
+      font-size: 0.78rem !important;
+      padding: 0 !important;
+    }
+    .tabs .tab .count { color: #bbb !important; }
+    .panel { display: block !important; page-break-before: always; }
+    .panel:first-of-type { page-break-before: avoid; }
+    .sub-content, .source-content, .trading-group-content { display: block !important; }
+    .panel::before {
+      content: attr(data-panel-label);
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid #333;
+    }
+    .article, .digest-card, .ticker-card { page-break-inside: avoid; }
+    a { text-decoration: none; color: inherit; }
+    body { background: #fff; }
+
+    /* 压紧排版：文字量只有 9 页，但默认间距撑到 23 页。屏幕上留白是舒适，
+       打印出来就是浪费纸。收紧卡片内外边距与行高，并让行情卡片走两栏。 */
+    main { padding: 0 !important; max-width: none !important; }
+    .digest-card, .article, .ticker-card {
+      margin-bottom: 0.5rem !important;
+      padding: 0.5rem 0.65rem !important;
+    }
+    .digest-summary, .digest-why, .article-summary, .article-excerpt {
+      line-height: 1.55 !important;
+      margin-bottom: 0.3rem !important;
+    }
+    .digest-hero { font-size: 1.15rem !important; margin-bottom: 0.5rem !important; }
+    .digest-overview { padding: 0.6rem 0.8rem !important; margin-bottom: 0.7rem !important; line-height: 1.6 !important; }
+    .digest-list { gap: 0.45rem !important; }
+    .article { padding-bottom: 0.5rem !important; }
+    /* 说明部分要收进两页：实测第三页只剩一行注脚，纯属浪费。
+       再压一档行高与段距，并禁止在说明页内部分页。 */
+    /* 说明部分的目标是「正好铺满两页」——压到极限会显得局促，放太松又会
+       溢出到第三页只剩一行注脚。下面这组值是两者之间试出来的。 */
+    .about-p, .about-list li {
+      line-height: 1.62 !important;
+      margin-bottom: 0.4rem !important;
+      font-size: 0.9rem !important;
+    }
+    .about-h {
+      margin: 0.85rem 0 0.38rem !important;
+      font-size: 1.02rem !important;
+      padding-bottom: 0.26rem !important;
+    }
+    .about-title { font-size: 1.35rem !important; margin-bottom: 0.5rem !important; }
+    .about-list { margin-bottom: 0.6rem !important; }
+    .about-note {
+      margin-top: 0.9rem !important;
+      padding-top: 0.5rem !important;
+      font-size: 0.75rem !important;
+    }
+    .about-lead { padding: 0.6rem 0.8rem !important; margin-bottom: 0.8rem !important; line-height: 1.6 !important; }
+    .about-links { gap: 0.4rem !important; margin-bottom: 0.9rem !important; }
+    .about-link { padding: 0.45rem 0.6rem !important; }
+    /* 打印/PDF 里链接必须看得见颜色，否则读者不知道那是可点的 */
+    .about-link-label { color: #1d4ed8 !important; font-size: 0.85rem !important; }
+    .about-link-url { color: #666 !important; }
+    .about-table {
+      margin: 0.35rem 0 0.85rem !important;
+      font-size: 0.83rem !important;
+      break-inside: avoid;
+    }
+    .about-table td, .about-table th {
+      padding: 0.28rem 0.5rem !important;
+      line-height: 1.5 !important;
+    }
+    /* 行情 19 张卡片排成两列。
+       注意不能用 CSS columns——卡片内部的指标本身是 3 列网格，外层再套
+       多栏流式布局会让两套布局打架，实测数值与标签直接重叠。用 grid 排
+       卡片就没这个问题，每张卡片仍是独立的块。
+       同时把卡片内的指标从 3 列压到 2 列，窄栏下才排得开。 */
+    .trading-group-content {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      align-items: start;
+    }
+    .ticker-card { break-inside: avoid; }
+    .ticker-indicators {
+      font-size: 0.7rem !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 0.2rem 0.6rem !important;
+    }
+    .ticker-indicators dt { font-size: 0.66rem !important; }
+    .ticker-head { margin-bottom: 0.3rem !important; }
+    .ticker-signals { margin-top: 0.3rem !important; }
+    .report-header { margin-bottom: 0.6rem !important; }
+    .report-title { font-size: 1.6rem !important; }
+  }
+
+  /* ===== 每日简报页 ===== */
+  .digest-hero {
+    font-size: 1.45rem;
+    line-height: 1.4;
+    font-weight: 650;
+    margin: 0.2rem 0 0.9rem;
+    letter-spacing: -0.01em;
+  }
+  .digest-overview {
+    font-size: 0.98rem;
+    line-height: 1.85;
+    color: var(--fg-soft);
+    background: var(--card);
+    border-left: 3px solid var(--accent);
+    padding: 0.9rem 1.1rem;
+    margin: 0 0 1.1rem;
+    border-radius: 0 6px 6px 0;
+  }
+  .kw {
+    background: var(--card);
+    color: var(--muted);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+  }
+  .digest-list { display: flex; flex-direction: column; gap: 0.85rem; margin: 0.4rem 0 1.4rem; }
+  .digest-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 0.95rem 1.05rem;
+  }
+  .digest-card-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.5rem;
+  }
+  .digest-rank {
+    background: var(--accent);
+    color: var(--accent-fg);
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .digest-cat {
+    background: var(--card);
+    color: var(--fg-soft);
+    padding: 0.14rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 500;
+  }
+  .digest-imp { padding: 0.14rem 0.5rem; border-radius: 4px; font-size: 0.72rem; margin-left: auto; }
+  .digest-imp-high { background: var(--rank-high-bg); color: var(--rank-high-fg); }
+  .digest-imp-mid  { background: var(--rank-mid-bg);  color: var(--rank-mid-fg); }
+  .digest-imp-low  { background: var(--rank-low-bg);  color: var(--rank-low-fg); }
+  .digest-title { font-size: 1.02rem; line-height: 1.5; margin: 0 0 0.25rem; font-weight: 600; }
+  .digest-title a { color: var(--fg); text-decoration: none; }
+  .digest-title a:hover { color: var(--link); text-decoration: underline; }
+  .digest-source { font-size: 0.76rem; color: var(--muted); margin: 0 0 0.45rem; }
+  .digest-summary { font-size: 0.9rem; line-height: 1.75; color: var(--fg-soft); margin: 0 0 0.5rem; }
+  .digest-why {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--fg);
+    background: var(--card);
+    padding: 0.55rem 0.75rem;
+    border-radius: 5px;
+    margin: 0;
+  }
+  .digest-why-label {
+    font-weight: 650;
+    margin-right: 0.4rem;
+    color: var(--accent);
+  }
+  .digest-note {
+    border-top: 1px solid var(--rule);
+    padding-top: 0.9rem;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--fg-soft);
+  }
+  .digest-note-label { font-weight: 650; margin-right: 0.4rem; color: var(--fg); }
+
+  /* ===== 信源层级标注 ===== */
+  .tier {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .ticker-driver {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--fg-soft);
+    background: var(--card);
+    padding: 0.5rem 0.7rem;
+    border-radius: 5px;
+    margin: 0.6rem 0 0;
+  }
+  .ticker-driver-label { font-weight: 650; margin-right: 0.4rem; color: var(--accent); }
+  .tier-lang { background: #ede9fe; color: #5b21b6; }
+  .tier-first { background: #dcfce7; color: #166534; }
+  .tier-media { background: var(--card); color: var(--muted); }
+  @media (prefers-color-scheme: dark) {
+    .tier-first { background: #14532d; color: #bbf7d0; }
+    .tier-lang { background: #3b0764; color: #ddd6fe; }
+  }
+
+  .keywords { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.5rem; }
+  .keyword {
+    background: var(--card);
+    color: var(--fg-soft);
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+  }
+
+  /* ===== L2 sub-tabs ===== */
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0;
+  }
+  .sub-tab {
+    background: var(--card);
+    border: 1px solid transparent;
+    padding: 0.5rem 1.05rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--fg-soft);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .sub-tab:hover { border-color: var(--muted); color: var(--fg); }
+  .sub-tab.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .sub-tab .count {
+    font-size: 0.7rem;
+    opacity: 0.75;
+    margin-left: 0.4rem;
+    font-weight: 400;
+  }
+  .sub-content { display: none; }
+  .sub-content.active { display: block; }
+
+  /* ===== L3 source-tabs ===== */
+  .source-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.9rem 0 1.3rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .source-tab {
+    background: none;
+    border: 1px solid var(--rule);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    color: var(--fg-soft);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .source-tab:hover { border-color: var(--muted); color: var(--fg); }
+  .source-tab.active {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .source-tab .count {
+    font-size: 0.7rem;
+    opacity: 0.75;
+    margin-left: 0.3rem;
+  }
+  .source-content { display: none; }
+  .source-content.active { display: block; }
+
+  /* ===== article cards in raw panels ===== */
+  .article {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .article:first-child { padding-top: 0; }
+  .article:last-child { border-bottom: none; }
+  .article-title {
+    font-size: 1rem;
+    margin: 0 0 0.3rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .article-title a { color: var(--fg); text-decoration: none; }
+  .article-title a:hover { color: var(--link); text-decoration: underline; }
+  .article-meta { color: var(--muted); font-size: 0.76rem; margin: 0 0 0.35rem; }
+  .article-stats {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 0 0 0.4rem;
+    font-feature-settings: "tnum";
+  }
+  .article-excerpt {
+    margin: 0;
+    color: var(--fg-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .article-summary {
+    margin: 0.55rem 0 0;
+    padding: 0.6rem 0.85rem;
+    background: var(--card);
+    border-left: 2px solid var(--link);
+    border-radius: 0.3rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--fg);
+  }
+  .summary-label {
+    display: inline-block;
+    font-size: 0.68rem;
+    color: var(--link);
+    margin-right: 0.4rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 2rem 0;
+    font-size: 0.9rem;
+  }
+
+  /* ===== trading panel ===== */
+  .crypto-widgets {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.55rem;
+    margin: 0.4rem 0 1.2rem;
+  }
+  @media (min-width: 720px) {
+    .crypto-widgets { grid-template-columns: repeat(4, 1fr); }
+  }
+  .crypto-widget {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    padding: 0.7rem 0.85rem;
+    text-align: center;
+  }
+  .widget-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3rem;
+  }
+  .widget-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    line-height: 1.1;
+  }
+  .widget-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+  .widget-sub.positive { color: #16a34a; }
+  .widget-sub.negative { color: #dc2626; }
+  @media (prefers-color-scheme: dark) {
+    .widget-sub.positive { color: #4ade80; }
+    .widget-sub.negative { color: #fca5a5; }
+  }
+  .crypto-widget.fg-fear-extreme { border-left: 4px solid #b91c1c; }
+  .crypto-widget.fg-fear-extreme .widget-value { color: #b91c1c; }
+  .crypto-widget.fg-fear { border-left: 4px solid #d97706; }
+  .crypto-widget.fg-fear .widget-value { color: #d97706; }
+  .crypto-widget.fg-neutral { border-left: 4px solid var(--muted); }
+  .crypto-widget.fg-greed { border-left: 4px solid #65a30d; }
+  .crypto-widget.fg-greed .widget-value { color: #65a30d; }
+  .crypto-widget.fg-greed-extreme { border-left: 4px solid #16a34a; }
+  .crypto-widget.fg-greed-extreme .widget-value { color: #16a34a; }
+  @media (prefers-color-scheme: dark) {
+    .crypto-widget.fg-fear-extreme .widget-value,
+    .crypto-widget.fg-fear .widget-value { color: #fca5a5; }
+    .crypto-widget.fg-greed .widget-value,
+    .crypto-widget.fg-greed-extreme .widget-value { color: #4ade80; }
+  }
+
+  .trading-overview-card {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.3rem;
+    background: var(--card);
+    border-radius: 0.5rem;
+    border-left: 3px solid var(--accent);
+  }
+  .trading-overview-card .eyebrow { display: block; margin-bottom: 0.4rem; }
+  .trading-overview-text { font-size: 0.92rem; line-height: 1.75; color: var(--fg-soft); margin: 0; }
+
+  .trading-section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.8rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--fg);
+    letter-spacing: 0.05em;
+  }
+
+  /* picks (Sonnet's watchlist) */
+  .trading-picks {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  @media (min-width: 720px) {
+    .trading-picks { grid-template-columns: 1fr 1fr; }
+  }
+  .trading-pick {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--muted);
+    border-radius: 0.5rem;
+    padding: 0.8rem 1rem;
+  }
+  .trading-pick.stance-bull { border-left-color: #16a34a; }
+  .trading-pick.stance-bear { border-left-color: #dc2626; }
+  .trading-pick.stance-neutral { border-left-color: var(--muted); }
+  .pick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+  }
+  .pick-symbol-block {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .pick-symbol { font-weight: 700; font-size: 1rem; color: var(--fg); }
+  .pick-name { color: var(--muted); font-size: 0.82rem; }
+  .pick-stance {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pick-stance-bull { background: rgba(22,163,74,0.12); color: #16a34a; }
+  .pick-stance-bear { background: rgba(220,38,38,0.12); color: #dc2626; }
+  .pick-stance-neutral { background: var(--card); color: var(--muted); }
+  .pick-rationale { margin: 0; font-size: 0.88rem; line-height: 1.65; color: var(--fg-soft); }
+
+  /* asset-group tabs */
+  .trading-group-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0 1.2rem;
+  }
+  .trading-group-tab {
+    background: var(--card);
+    border: 1px solid transparent;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--fg-soft);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .trading-group-tab:hover { border-color: var(--muted); color: var(--fg); }
+  .trading-group-tab.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .trading-group-tab .count {
+    font-size: 0.7rem;
+    opacity: 0.75;
+    margin-left: 0.4rem;
+    font-weight: 400;
+  }
+  .trading-group-content { display: none; }
+  .trading-group-content.active { display: block; }
+
+  /* ticker cards */
+  .ticker-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 0.55rem;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 0.7rem;
+  }
+  .ticker-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.65rem;
+  }
+  .ticker-id { min-width: 0; }
+  .ticker-symbol { margin: 0; font-size: 1rem; font-weight: 700; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  .ticker-name { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--muted); }
+  .ticker-price-block { text-align: right; flex-shrink: 0; }
+  .ticker-price { display: block; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ticker-pct { display: inline-block; font-size: 0.82rem; font-weight: 500; margin-top: 0.15rem; font-variant-numeric: tabular-nums; }
+  .ticker-pct.positive, .positive { color: #16a34a; }
+  .ticker-pct.negative, .negative { color: #dc2626; }
+
+  .ticker-indicators {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.35rem 0.9rem;
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 720px) {
+    .ticker-indicators { grid-template-columns: repeat(3, 1fr); }
+  }
+  .ticker-indicators > div { display: flex; gap: 0.4rem; align-items: baseline; min-width: 0; }
+  .ticker-indicators dt { color: var(--muted); font-size: 0.74rem; margin: 0; white-space: nowrap; }
+  .ticker-indicators dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 500; color: var(--fg); }
+  .trend-bullish { color: #16a34a; }
+  .trend-bearish { color: #dc2626; }
+  .trend-neutral { color: var(--muted); }
+  .rsi-overbought { color: #d97706; }
+  .rsi-oversold { color: #2563eb; }
+
+  .ticker-signals {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .signal-pill {
+    font-size: 0.72rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .signal-pill.tone-bull { background: rgba(22,163,74,0.13); color: #166534; }
+  .signal-pill.tone-bear { background: rgba(220,38,38,0.13); color: #991b1b; }
+  .signal-pill.tone-caution { background: rgba(217,119,6,0.15); color: #92400e; }
+  @media (prefers-color-scheme: dark) {
+    .signal-pill.tone-bull { color: #4ade80; }
+    .signal-pill.tone-bear { color: #fca5a5; }
+    .signal-pill.tone-caution { color: #fcd34d; }
+    .trend-bullish, .positive, .ticker-pct.positive { color: #4ade80; }
+    .trend-bearish, .negative, .ticker-pct.negative { color: #fca5a5; }
+    .rsi-overbought { color: #fcd34d; }
+    .rsi-oversold { color: #93c5fd; }
+    .trading-pick.stance-bull { border-left-color: #4ade80; }
+    .trading-pick.stance-bear { border-left-color: #fca5a5; }
+    .pick-stance-bull { background: rgba(74,222,128,0.15); color: #4ade80; }
+    .pick-stance-bear { background: rgba(252,165,165,0.15); color: #fca5a5; }
+  }
+  .signal-age { opacity: 0.7; font-weight: 400; }
+
+  .trading-risk {
+    margin: 1.5rem 0 0;
+    padding: 0.9rem 1.2rem;
+    background: var(--card);
+    border-radius: 0.45rem;
+    border-left: 3px solid #d97706;
+  }
+  .trading-risk .eyebrow { display: block; margin-bottom: 0.35rem; }
+  .trading-risk p { margin: 0; font-size: 0.82rem; line-height: 1.65; color: var(--fg-soft); }
+
+  footer {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.1rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="report-header">
+    <span class="eyebrow">前沿科技 · 投资简报</span>
+    <h1 class="report-title">2026-12-01</h1>
+    
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="digest">每日简报<span class="count">10</span></button>
+    <button class="tab" data-tab="china-vc">一级市场<span class="count">22</span></button>
+    <button class="tab" data-tab="frontier-tech">前沿技术<span class="count">20</span></button>
+    <button class="tab" data-tab="tech-business">科技商业<span class="count">20</span></button>
+    <button class="tab" data-tab="capital-markets">资本市场<span class="count">15</span></button>
+    <button class="tab" data-tab="global-business">全球商业<span class="count">22</span></button>
+    <button class="tab" data-tab="trading">数据指标<span class="count">19</span></button>
+    <button class="tab" data-tab="about">关于本项目</button>
+  </nav>
+
+  
+  <section class="panel active" data-panel="digest" data-panel-label="每日简报">
+    <h2 class="digest-hero">格密码被AI撬开缺口，一级市场资金加速分层</h2><p class="digest-overview">一级市场今天两极分化：智元机器人在具身智能融资降温中逆势拿下数十亿元新融资、估值超600亿元，蚂蚁旗下OceanBase首轮融资冲刺40亿元、投后估值有望超240亿元创数据库行业纪录；与此同时OpenAI把新一轮估值从1.4万亿下调至1.25万亿美元、募资额砍至200亿美元仍难凑齐，脑机接口10家企业合计只拿到约12亿元，资金正加速向头部集中。前沿技术一侧，Anthropic称内部模型在ML-KEM、ML-DSA两种格密码中发现缺陷，动摇后量子算法的长期信心；DeepSeek开源昇腾平台生产级推理代码，国产算力推理成本结构改善；Anthropic同日把下一代模型训练推迟至明年1月，与OpenAI一起为能力竞速喊刹车。资本环境上，特朗普正认真考虑让美国政府入股英伟达，11月制造业PMI回升至49.4%但仍处收缩区间，商务部对腿式机器人出口划定管制红线。</p><div class="keywords"><span class="kw">#具身智能</span><span class="kw">#智元机器人</span><span class="kw">#OceanBase</span><span class="kw">#OpenAI</span><span class="kw">#后量子密码</span><span class="kw">#腿式机器人出口管制</span><span class="kw">#英伟达</span><span class="kw">#DeepSeek</span></div><div class="digest-list"><article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">1</span>
+      <span class="digest-cat">前沿技术</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-high">重要度 9</span>
+    </div>
+    <h3 class="digest-title"><a href="https://www.solidot.org/story?sid=86040" target="_blank" rel="noopener noreferrer">Anthropic模型发现格密码缺陷，后量子加密长期信心被动摇</a></h3>
+    <p class="digest-source">Solidot 奇客</p>
+    <p class="digest-summary">12月1日，Anthropic称其最新内部模型在NIST批准的两种基于格的后量子算法ML-KEM与ML-DSA中发现弱点，并以4篇论文、385个定理全部通过Lean形式化验证。公司称对现有安全系统不构成实际威胁，但动摇了对格密码路线的长期信心，密码学界已成立应急组织。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">2</span>
+      <span class="digest-cat">一级市场</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-high">重要度 8</span>
+    </div>
+    <h3 class="digest-title"><a href="https://wallstreetcn.com/articles/3787057" target="_blank" rel="noopener noreferrer">OpenAI 200亿美元融资遇冷，估值下调至1.25万亿美元仍难凑齐</a></h3>
+    <p class="digest-source">华尔街见闻</p>
+    <p class="digest-summary">据《金融时报》12月1日报道，OpenAI正艰难推进一轮最高200亿美元融资：9月原计划以至少1.4万亿美元估值募资300亿美元，因需求疲软下调至1.25万亿美元估值、200亿美元规模，并延长投资者参与期限。阿联酋MGX、Coatue、Founders Fund、软银、红杉等在列，投资者对现金消耗速度存疑。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">3</span>
+      <span class="digest-cat">一级市场</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-high">重要度 8</span>
+    </div>
+    <h3 class="digest-title"><a href="https://www.thecapital.com.cn/news/125941" target="_blank" rel="noopener noreferrer">智元机器人逆势完成数十亿元新融资，投后估值超600亿元</a></h3>
+    <p class="digest-source">融中财经</p>
+    <p class="digest-summary">具身智能企业智元机器人完成新一轮数十亿元融资，公司估值超过600亿元。该轮发生在具身智能行业整体融资降温、已有约30家公司退出赛道的背景下，反映资金进一步向头部具身智能项目集中。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">4</span>
+      <span class="digest-cat">一级市场</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-high">重要度 8</span>
+    </div>
+    <h3 class="digest-title"><a href="https://wallstreetcn.com/articles/3787098" target="_blank" rel="noopener noreferrer">OceanBase首轮融资冲刺40亿元，君联鼎晖深创投领投创数据库纪录</a></h3>
+    <p class="digest-source">华尔街见闻</p>
+    <p class="digest-summary">12月1日，恒生电子公告参与蚂蚁集团旗下数据库厂商OceanBase的A1轮融资。该轮分A1、A2两步推进，已接近尾声，总额有望超40亿元，投后估值或超240亿元，由君联资本、鼎晖投资、深创投领投，超20家机构参与，含北京市人工智能产业投资基金、中电信人工智能基金、联想创投，蚂蚁继续参投。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">5</span>
+      <span class="digest-cat">科技商业</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-high">重要度 8</span>
+    </div>
+    <h3 class="digest-title"><a href="http://stock.eastmoney.com/news/11134,202612013944211186.html" target="_blank" rel="noopener noreferrer">商务部12月29日起管制腿式机器人出口，按重量速度通讯划红线</a></h3>
+    <p class="digest-source">东方财富</p>
+    <p class="digest-summary">商务部与海关总署2026年第63号公告规定，自12月29日起对部分腿式机器人及相关物项实施出口管制：总重含电池超80kg、最大速度≥20公里/小时（轮足&gt;25公里/小时），或具备电台、卫星通讯能力者均在列，专用技术软件与扭矩超200N·m一体化关节同受管制，民用轻型产品不受影响。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">6</span>
+      <span class="digest-cat">资本市场</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-high">重要度 8</span>
+    </div>
+    <h3 class="digest-title"><a href="https://wallstreetcn.com/articles/3787069" target="_blank" rel="noopener noreferrer">特朗普认真考虑美国政府入股英伟达，英伟达盘前涨超4%</a></h3>
+    <p class="digest-source">华尔街见闻</p>
+    <p class="digest-summary">12月1日，彭博援引Semafor报道称特朗普已提出由美国政府收购英伟达股权的设想，白宫高层正在讨论但尚未向公司提出。消息叠加英伟达在华盛顿GTC密集发布15项公告——含与SpaceX开发太空计算平台、与Cerebras多年战略合作，纳指期货涨幅扩大至1%，英伟达盘前涨超4%。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">7</span>
+      <span class="digest-cat">科技商业</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-mid">重要度 7</span>
+    </div>
+    <h3 class="digest-title"><a href="http://www.geekpark.net/news/374752" target="_blank" rel="noopener noreferrer">Anthropic推迟下一代模型训练至明年1月，与OpenAI同日呼吁限速</a></h3>
+    <p class="digest-source">极客公园</p>
+    <p class="digest-summary">11月30日，Anthropic CEO Dario Amodei发长文提出应立法为前沿AI发展速度设限，并给自己定下规矩：能力明显更强的新模型训练完成后头14天不用于研究提升下一代，公司已把下一代模型训练从11月推迟至明年1月。同日OpenAI的Altman与Brockman联名发文主张人类必须掌控未来。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">8</span>
+      <span class="digest-cat">前沿技术</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-mid">重要度 7</span>
+    </div>
+    <h3 class="digest-title"><a href="http://finance.eastmoney.com/news/1345,202612013944283798.html" target="_blank" rel="noopener noreferrer">DeepSeek开源昇腾生产级推理代码，首字时延277ms承接V4.1流量</a></h3>
+    <p class="digest-source">东方财富</p>
+    <p class="digest-summary">12月1日，DeepSeek正式开源DeepInfer在华为昇腾平台上的生产级推理代码，系统优化核心算子、通信与内存管理、推理流程与任务调度。在平均98K Tokens输入长度下P50首字时延277ms、单流输出138 Tokens/s，已在生产环境承接DeepSeek V4.1 Flash大规模用户流量。（多家报道）</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">9</span>
+      <span class="digest-cat">资本市场</span>
+      <span class="tier tier-first">第一手</span>
+      <span class="digest-imp digest-imp-mid">重要度 6</span>
+    </div>
+    <h3 class="digest-title"><a href="https://www.stats.gov.cn/sj/zxfb/202611/t20261130_1965955.html" target="_blank" rel="noopener noreferrer">11月制造业PMI回升至49.4%，中小型企业景气改善但仍在收缩区间</a></h3>
+    <p class="digest-source">国家统计局</p>
+    <p class="digest-summary">国家统计局11月30日发布数据，11月制造业采购经理指数为49.4%，比上月上升0.1个百分点，景气水平略有回升但仍处收缩区间。分规模看，大型企业PMI为49.6%、较上月下降0.6个百分点，中型、小型企业分别为49.8%和47.8%，分别上升1.4个和0.x个百分点。</p>
+  </article>
+<article class="digest-card">
+    <div class="digest-card-head">
+      <span class="digest-rank">10</span>
+      <span class="digest-cat">一级市场</span>
+      <span class="tier tier-media">媒体报道</span>
+      <span class="digest-imp digest-imp-mid">重要度 6</span>
+    </div>
+    <h3 class="digest-title"><a href="https://www.tmtpost.com/8223545.html" target="_blank" rel="noopener noreferrer">脑机接口10家企业合计仅融资约12亿元，行业资金链压力凸显</a></h3>
+    <p class="digest-source">钛媒体</p>
+    <p class="digest-summary">钛媒体报道，脑机接口赛道近期再掀融资热潮，但整体规模有限：10家相关企业合计仅获得约12亿元融资。如何维持资金链以支撑到下一个关键技术或商业化节点，已成为脑机企业普遍面临的生存压力，反映该赛道在热度与实际资金供给之间存在落差。</p>
+  </article></div><aside class="digest-note"><span class="digest-note-label">编辑短评</span>今天真正的信号是资金分层：智元、OceanBase这类头部项目在赛道降温中逆势加注，而OpenAI下调估值、脑机接口10家只分到12亿元，说明一级市场已从讲故事转向算账。</aside>
+  </section>
+  <section class="panel" data-panel="china-vc" data-panel-label="一级市场">
+    <div class="sub-content active" data-sub-content="main" data-cat="china-vc">
+    
+    <div class="source-contents">
+      <div class="source-content active" data-source-content="_merged" data-sub="main" data-cat="china-vc">
+    <article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://techcrunch.com/2026/12/01/khosla-ventures-files-to-raise-more-than-6b-across-three-new-funds/" target="_blank" rel="noopener noreferrer">Khosla Ventures据SEC文件拟募集超60亿美元三只新基金</a></h3>
+  
+  <p class="article-meta">TechCrunch 创投 · 12/01 22:20</p>
+  <p class="article-summary">据SEC文件披露，风险投资机构Khosla Ventures正同时募集三只新基金，目标募资总额超过60亿美元。文件未披露具体基金名称、投向及预期关闭时间等细节。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463207.html" target="_blank" rel="noopener noreferrer">四家券商拟出资超50亿加码股权投资，后续投资策略如何分化</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01 21:45</p>
+  <p class="article-summary">第一财经报道，四家券商计划合计出资超50亿元，加码股权投资业务。分析师指出，券商股权投资业务的策略正呈现分化趋势：一类侧重广撒网式的「概率生意」，另一类侧重深度研究驱动的「认知生意」，但无论采取何种策略，最终收益均高度绑定于少数头部项目的表现。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://stock.eastmoney.com/news/11219,202612013944306785.html" target="_blank" rel="noopener noreferrer">蚂蚁新动态！OceanBase首轮融资冲刺40亿 二十余家机构入局</a></h3>
+  
+  <p class="article-meta">东方财富 · 12/01 20:44</p>
+  <p class="article-summary">12月1日晚间，恒生电子公告称，拟作为A-1轮次投资人参与蚂蚁集团旗下数据库公司OceanBase的融资，共同参与方包括杭州蚂蚁云帆科技、深圳市创新资本及中电信(上海)人工智能产业私募基金等。据悉，OceanBase首轮融资已接近尾声，融资总额有望超过40亿元，若落地将创下中国数据库行业单轮融资规模新纪录，本轮共有20余家知名机构入局。蚂蚁集团此举意在拓宽其在AI时代数据平台前沿技术领域的布局。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787098" target="_blank" rel="noopener noreferrer">蚂蚁旗下OceanBase首轮融资有望超40亿元，或刷新中国数据库行业单轮纪录</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 20:30</p>
+  <p class="article-summary">12月1日，恒生电子公告已参与蚂蚁集团旗下数据库厂商OceanBase的A1轮融资。据悉，本轮融资分A1、A2两轮推进，目前已接近尾声，总额有望超过40亿元，全部完成后投后估值有望超过240亿元，或创中国数据库行业单轮融资规模新纪录。本轮由君联资本、鼎晖投资、深创投领投，参与机构超过20家，包括恒生电子、北京市人工智能产业投资基金、中电信人工智能基金和联想创投等，蚂蚁集团也继续参投。OceanBase首席执行官杨冰在全员信中表示融资交易仍在进行，具体信息将于明年1月向员工说明，并透露公司下一阶段希望在业务方向上寻求突破。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://news.crunchbase.com/public/ipo/startup-predictions-2027-openai-anduril-oura-whoop-discord/" target="_blank" rel="noopener noreferrer">Crunchbase预测：OpenAI、Oura等15家公司有望2027年上市</a></h3>
+  
+  <p class="article-meta">Crunchbase News · 12/01 20:00</p>
+  <p class="article-summary">Crunchbase News盘点了15家有望在2027年启动IPO的公司，涵盖OpenAI、Anduril、Oura、Whoop、Discord等知名初创企业。文章指出，Anthropic已于2026年率先完成上市，募资规模创纪录，这使市场猜测OpenAI能否在2027年跟进——OpenAI已向监管机构提交保密版IPO注册草案，公司总裁Greg Brockman在11月表示他预计公司将走向公开市场。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093598477681416" target="_blank" rel="noopener noreferrer">阿布扎比的Lunate基金计划在新一轮融资中募集至少230亿美元</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 19:43</p>
+  <p class="article-summary">据财联社报道，阿布扎比主权关联基金Lunate计划在新一轮募资中筹集至少230亿美元。该消息显示中东主权资本持续加码另类资产配置，具体投资方向及认购机构暂未披露。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093501823009540" target="_blank" rel="noopener noreferrer">Anthropic上市那天，OpenAI的融资故事开始失效了</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 18:29</p>
+  <p class="article-summary">据《金融时报》报道，截至12月1日，OpenAI规模高达200亿美元的融资轮仍在「努力凑齐」：目标募资额已从300亿美元下调至200亿美元，估值由1.4万亿美元降至1.25万亿美元，认购期限也一再延长。一位服务高净值客户的顾问称，其客户中无人对此次融资表达兴趣，这是他从事AI实验室融资业务以来首次遇到这种情况；另一位投资者透露，公司一直在极力劝说现有股东出资才勉强推进本轮融资。与此对比的是，就在两周前，Anthropic完成全球历史上规模最大的IPO，募资810亿美元，估值一度冲高至1.5万亿美元，显示市场资金依然充裕，但投资人对不同AI实验室的信心出现明显分化。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.tmtpost.com/8224096.html" target="_blank" rel="noopener noreferrer">HALI BUTTONS 宣布完成近千万美元天使轮融资</a></h3>
+  
+  <p class="article-meta">钛媒体 · 12/01 18:05</p>
+  <p class="article-summary">钛媒体报道，HALI BUTTONS宣布完成近千万美元天使轮融资，本轮由源一资本、真知创投和MULAN VENTURES三家机构联合领投。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.tmtpost.com/8223545.html" target="_blank" rel="noopener noreferrer">10家公司才拿到12亿，脑机企业如何活到下一个融资节点？</a></h3>
+  
+  <p class="article-meta">钛媒体 · 12/01 18:01</p>
+  <p class="article-summary">钛媒体报道称，脑机接口行业近期又掀起一波融资热潮，但行业整体融资规模有限——10家相关企业合计仅获得约12亿元融资，如何维持资金链以支撑到下一个关键节点，成为脑机企业普遍面临的生存压力。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.leiphone.com/category/robot/cvamzRihHRIwFfDo.html" target="_blank" rel="noopener noreferrer">独家丨前地平线、爱芯元智高管龚惠民入局物理AI，成立观界启策</a></h3>
+  
+  <p class="article-meta">雷峰网 · 12/01 17:46</p>
+  <p class="article-summary">雷峰网独家报道，前地平线、爱芯元智高管龚惠民进入物理AI(具身智能)领域创业，于2026年9月成立新公司「观界启策」。文章指出，龚惠民瞄准的是检验检测行业的自动化需求：该行业人力结构决定其对自动化有刚性需求，实验室中最耗人力的环节并非仪器分析，而是分析前的样品前处理（过滤、消解、稀释、定容等），这些流程重复、琐碎且容易出错；由于第三方检测日均检测样品多达二三十种、甚至上百种，属于「重人力、可替代」的行业，此前将实验室改造为工厂流水线的自动化尝试多数未能成功落地。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125941" target="_blank" rel="noopener noreferrer">融中快讯：估值超600亿！具身智能融资降温之际，智元为何能逆势拿下数十亿元新融资？</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 17:45</p>
+  <p class="article-summary">融中财经报道，具身智能企业智元机器人完成新一轮数十亿元融资，公司估值超过600亿元。该轮融资发生在具身智能行业整体融资降温的背景下，智元逆势获得大额加注，反映出资金正进一步向头部具身智能项目集中。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125940" target="_blank" rel="noopener noreferrer">融中快讯：万象智维OmniMind完成近亿元天使轮融资，端侧AI基础设施赛道再添清华系玩家</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 17:42</p>
+  <p class="article-summary">融中财经报道，端侧AI基础设施公司万象智维OmniMind完成近亿元天使轮融资，公司由清华系团队创立，是端侧AI基础设施赛道新添的一名清华系玩家。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125939" target="_blank" rel="noopener noreferrer">融中快讯：高速接口IP供应商晟联科完成超亿元融资，C轮后再获产业资本加注</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 17:38</p>
+  <p class="article-summary">融中财经报道，高速接口IP供应商晟联科完成超亿元新一轮融资，这是公司在此前完成C轮融资后再度获得产业资本加注。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125938" target="_blank" rel="noopener noreferrer">浙江开化设立一只母基金 中国诚通等在北京成立中科成果转化基金，出资额15亿</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 17:28</p>
+  <p class="article-summary">融中财经报道，浙江开化县设立一只政府引导母基金；同时，中国诚通等机构在北京成立中科成果转化基金，出资额达15亿元，用于支持科技成果转化相关项目。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125937" target="_blank" rel="noopener noreferrer">【趋势解读】机器人训练场多地“开花”，四条采数路线各有各的“账”</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 17:07</p>
+  <p class="article-summary">融中财经援引融中咨询《2026中国具身智能行业十大发展趋势洞察报告》指出，近期机器人数据训练场在全国多地密集落地，围绕具身智能数据采集已形成四条不同路线，各路线在成本结构、数据质量与适用场景上各有利弊权衡，行业尚未形成统一的最优采数方案。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://techcrunch.com/2026/12/01/ai-rollup-startup-aries-global-lands-500m-in-non-dilutive-funding-from-general-catalyst/" target="_blank" rel="noopener noreferrer">AI并购整合初创Aries Global获General Catalyst 5亿美元非稀释性融资</a></h3>
+  
+  <p class="article-meta">TechCrunch 创投 · 12/01 16:00</p>
+  <p class="article-summary">据TechCrunch报道，专注于收购成熟软件公司并用AI改造升级的初创企业Aries Global，获得风险投资机构General Catalyst提供的5亿美元非稀释性融资。Aries计划利用这笔新资金追求规模更大的并购交易，非稀释性融资意味着创始人及现有股东的股权不会因此被稀释。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093182783701513" target="_blank" rel="noopener noreferrer">潜龙出渊：中国企业开启AI大航海时代</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 15:51</p>
+  <p class="article-summary">36氪报道，金沙江创投主管合伙人朱啸虎此前曾对人形机器人赛道持谨慎态度，2025年3月公开表示「正在批量退出人形机器人公司」，但两个月后金沙江创投即投资了海洋机器人公司世航智能，并在此后连续四轮持续加注。2026年6月，世航智能宣布完成超10亿元A轮融资，除金沙江外，淡马锡旗下Vertex Growth、中信农业基金、祥峰中国等老股东全部超额追投。世航智能专注于海洋通用机器人的自主研发、生产、销售与服务，其「虎鲸」机器人是国内率先在强流港口场景实现船体自动化作业的产品之一。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787057" target="_blank" rel="noopener noreferrer">OpenAI新一轮融资遇冷！估值降至1.25万亿美元，烧钱太快遭投资者质疑</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 15:49</p>
+  <p class="article-summary">据英国《金融时报》12月1日报道，知情人士透露，OpenAI正艰难推进一轮最高200亿美元的融资，即便已下调目标估值和募资规模，投资者仍对其估值水平和现金消耗速度心存疑虑。该公司9月原计划以至少1.4万亿美元估值募资300亿美元，因需求疲软被迫下调目标，目前仍以1.25万亿美元估值寻求最高200亿美元资金，并已延长投资者参与期限。据悉，阿联酋主权基金MGX及Coatue、Founders Fund、SoftBank、Sequoia Capital、Andreessen Horowitz等机构预计将参与本轮交易，这一局面与OpenAI此前备受追捧的融资表现形成鲜明反差。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://www.theinformation.com/briefings/china-imposes-export-controls-advanced-robots" target="_blank" rel="noopener noreferrer">中国对先进机器人实施出口管制</a></h3>
+  
+  <p class="article-meta">The Information · 12/01 14:56</p>
+  <p class="article-summary">据The Information报道，中国商务部周一宣布，将以国家安全为由限制部分可能用于军事用途的高性能「双用途」机器人出口，新规针对采用一条或多条腿部结构等先进构型的机器人型号。此举被视为中国在人工智能与先进制造领域收紧关键技术出口管控的最新举措，可能影响相关机器人企业的海外销售与国际合作。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://techcrunch.com/2026/11/30/africas-loftyinc-capital-announces-60m-fund-to-back-companies-across-the-continent/" target="_blank" rel="noopener noreferrer">非洲Loftyinc Capital完成6000万美元新基金募集</a></h3>
+  
+  <p class="article-meta">TechCrunch 创投 · 12/01 14:00</p>
+  <p class="article-summary">据TechCrunch报道，非洲风险投资机构Loftyinc Capital周二宣布完成一只名为「Alpha」的6000万美元新基金募集，用于支持非洲大陆的早期创业公司。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125934" target="_blank" rel="noopener noreferrer">融中快讯：商业航天资本转向头部，紫微科技三个月连获两轮融资释放什么信号？</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 12:21</p>
+  <p class="article-summary">融中财经报道，商业航天企业紫微科技在三个月内连续完成两轮融资，最新一轮为数亿元B3轮融资。文章指出，这一融资节奏反映出商业航天领域的资本正加速向头部企业集中。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125933" target="_blank" rel="noopener noreferrer">融中快讯：年内第四轮融资落地，猿声科技超亿元新资金加码触觉产能与全球市场拓展</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 12:17</p>
+  <p class="article-summary">融中财经报道，具身智能触觉企业猿声科技完成新一轮超亿元融资，这是公司年内第四轮融资。新资金将用于加码触觉传感产能建设及全球市场拓展。</p>
+</article>
+  </div>
+    </div>
+  </div>
+  </section>
+  <section class="panel" data-panel="frontier-tech" data-panel-label="前沿技术">
+    <div class="sub-content active" data-sub-content="main" data-cat="frontier-tech">
+    
+    <div class="source-contents">
+      <div class="source-content active" data-source-content="_merged" data-sub="main" data-cat="frontier-tech">
+    <article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093652279902724" target="_blank" rel="noopener noreferrer">DeepSeek开源生产级昇腾推理代码</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:38</p>
+  <p class="article-excerpt">36氪获悉，DeepSeek宣布，正式开源DeepInfer在华为昇腾平台上的生产级推理代码。本次开源版本系统性地优化了核心算子、通信与内存管理、推理流程与任务调度等。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://finance.eastmoney.com/news/1345,202612013944283798.html" target="_blank" rel="noopener noreferrer">DeepSeek开源生产级昇腾推理代码：国产算力换挡提速</a></h3>
+  
+  <p class="article-meta">东方财富 · 12/01 20:36</p>
+  <p class="article-excerpt">DeepSeek今日正式开源DeepInfer在华为昇腾平台上的生产级推理代码。 本次开源版本系统性地优化了核心算子、通信与内存管理、推理流程与任务调度等。基于本次已完成的优化，DeepInfer在华为昇腾平台上实现了全球第一梯队的低延迟和经济性，并在生产环境中承接了DeepSeek V4.1 Flash的大规模用户流量。 在平均98KTokens的输入长度…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093456214786824" target="_blank" rel="noopener noreferrer">提出AI的数学家被AI淘汰，美高校猛砍数学博士招生：这是愚蠢的短视，中国高校千万别学</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 19:57</p>
+  <p class="article-excerpt">最近美国高教圈传来消息，多所知名高校大幅缩减纯理论数学方向的博士招生规模，个别院系甚至直接暂停招录。 有业内人士说，今年十月份，AI一口气搞出来一堆数学难题，其实他们数学从业者已经知道自己完犊子了，那种超难的公认问题都被几天内攻克了，他们自己手里这些三流问题，最大的优势就是没被AI注意到。 AI现在做定理推导、符号计算、猜想验证的效率，比刚毕业的博士高出几个…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093601858536197" target="_blank" rel="noopener noreferrer">刚刚，Meta爆改升级Scaling Law</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 19:51</p>
+  <p class="article-excerpt">嚯，一片基模狂卷里，Meta悄么声把Scaling Law给爆改升级了。 刚刚，Meta超级智能实验室旗下FAIR团队甩出了一篇重磅研究《Universal Scaling Law》: 原版Scaling Law不是主要预测模型最终能训练到什么水平吗？现在，Meta版Scaling Law，可以预测模型训练的整个过程了。 举个🌰，基于公开的终点Scalin…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093444399448840" target="_blank" rel="noopener noreferrer">国模认领匿名HungerG，万亿参数内AA榜全球第一，Token用量爆砍53%</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 19:04</p>
+  <p class="article-excerpt">智东西12月1日报道，今天，阶跃星辰正式发布其新一代旗舰模型Step 5，该模型面向真实工作场景，强化了Coding、知识工作、视觉设计、交互创作、科学研究、网络安全与AI研发等方面能力。 Step 5延续Step 5 Preview架构，采用稀疏MoE架构，总参数量600B、每token激活参数仅27B，支持100万token上下文窗口。Step 5 Pr…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.qbitai.com/2026/12/514239.html" target="_blank" rel="noopener noreferrer">自动驾驶大模型的六个问题，小米想明白了什么？深入解读小米自驾团队最新技术报告DriveFoundry</a></h3>
+  
+  <p class="article-meta">量子位 · 12/01 18:30</p>
+  <p class="article-excerpt">车上做决定和车下改模型，可以沿着同一条记录往回查</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://www.technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually/" target="_blank" rel="noopener noreferrer">Anthropic’s bombshell cryptography breakthrough is kind of fine, actually</a></h3>
+  
+  <p class="article-meta">MIT 科技评论 · 12/01 18:25</p>
+  <p class="article-excerpt">Anthropic has published new breakthroughs in a form of cryptography that has potential implications for algorithms designed to secure data against attacks run on quantum computers.…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-first">第一手</span><span class="tier tier-lang">英文报道</span><a href="https://blogs.nvidia.com/blog/us-quantum-groq-3-lpx-error-correction/" target="_blank" rel="noopener noreferrer">NVIDIA Strengthens US Quantum Leadership With Groq 3 LPX Breakthrough in Quantum Error Correction</a></h3>
+  
+  <p class="article-meta">NVIDIA 官方 · 12/01 18:00</p>
+  <p class="article-excerpt">A first-of-its-kind approach to quantum error correction using NVIDIA Groq 3 LPX systems delivers up to 5x higher accuracy and nearly 14x faster performance running the critical qu…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.solidot.org/story?sid=86040" target="_blank" rel="noopener noreferrer">Anthropic 模型在基于格的后量子算法中发现弱点</a></h3>
+  
+  <p class="article-meta">Solidot 奇客 · 12/01 17:58</p>
+  <p class="article-excerpt">Anthropic 称其内部模型在基于格的后量子算法中发现了弱点。NIST 批准的后量子加密和签名算法有三种是基于格。后量子加密流行基于格的算法是因为寻找格上的最短向量被认为是计算机领域最困难的问题之一，至今没有经典或量子算法能在多项式时间内解决该问题。Anthropic 称其发现对现有的安全系统不构成实际威胁，但动摇了对基于格的算法的长期信心。Claude…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.qbitai.com/2026/12/514133.html" target="_blank" rel="noopener noreferrer">把GPT-6.2级视觉能力塞进0.5B模型！百度开源新作卷疯了</a></h3>
+  
+  <p class="article-meta">量子位 · 12/01 17:25</p>
+  <p class="article-excerpt">梗图、论文、CAD工程图全能重绘，还能拆开改</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://www.bbc.co.uk/news/articles/c6y80vl349zko?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">Anthropic says it has found potential flaws in encryption technology</a></h3>
+  
+  <p class="article-meta">BBC World · 12/01 16:40</p>
+  <p class="article-excerpt">It says the results do not have consequences for today’s security systems but raise questions about the future of online security.</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093252841718534" target="_blank" rel="noopener noreferrer">OpenAI和Anthropic底层架构接近Kimi，后训练全靠30人熬夜打补丁：前核心研究员万字揭秘</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 15:51</p>
+  <p class="article-excerpt">前 OpenAI 核心研究员，把外界对前沿实验室最好奇的机密摊在了台面上。他透露OpenAI 和 Anthropic 没有“黑魔法”，模型底层架构其实离开源头部没差多少（如 Kimi K3）。还谈及实验室内部的混乱程度，研发讨论全在聊天软件 Slack 上，员工也总在 X 和会议上泄密。 11 月 30 日早，播客节目 Sabrina Halper Show…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787064" target="_blank" rel="noopener noreferrer">网络安全的“疫情时刻”来了！SemiAnalysis：AI导致漏洞激增，企业修复能力面临考验</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 15:45</p>
+  <p class="article-excerpt">AI正在降低漏洞挖掘与攻击的成本，网络安全风险可能在公众充分意识到之前加速扩散。更棘手的是，企业修补漏洞的速度和质量，未必跟得上漏洞被发现的速度。 最新、最受关注的动态，是围绕RSA公钥算法被攻破的市场传闻。SemiAnalysis 11月30日披露，麻省理工学院“格密码前沿研讨会”（Lattice Frontier Workshop）原定于11月17日举行…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.infoq.cn/article/gQQWDPeW6fLWds9YVzhx?utm_source=rss&amp;utm_medium=article" target="_blank" rel="noopener noreferrer">中能拾贝刘勇：工业 AI 进入生产现场，知识工程要补上什么？</a></h3>
+  
+  <p class="article-meta">InfoQ 中国 · 12/01 15:29</p>
+  <p class="article-excerpt">点击查看原文&gt;</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787065" target="_blank" rel="noopener noreferrer">阶跃星辰发布新模型Step 5，单任务API成本下降36%、Token效率国产模型第一</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 15:14</p>
+  <p class="article-excerpt">12月1日，阶跃星辰正式发布新一代旗舰基座模型Step 5。该模型在提升综合智能水平的同时，大幅降低了计算开销与单任务成本。 在全球权威榜单Artificial Analysis最新综合智能指数（Intelligence Index）评测中，Step 5得分达到40分，较Preview版提升11分，在已知参数规模低于万亿的参评模型中位居全球第一。此前，该模型…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.infoq.cn/article/v7090quJBfSSgYkqXKNU?utm_source=rss&amp;utm_medium=article" target="_blank" rel="noopener noreferrer">对话微软杨一帆：从执行任务到发现问题，自进化智能体还缺“科研品味”</a></h3>
+  
+  <p class="article-meta">InfoQ 中国 · 12/01 15:02</p>
+  <p class="article-excerpt">点击查看原文&gt;</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.infoq.cn/article/a47C2qYLOfirbUfwthuW?utm_source=rss&amp;utm_medium=article" target="_blank" rel="noopener noreferrer">AI4S 再进一步：中国中化事业部发布化工新材料大模型V1.0！首批上线四类科研智能体</a></h3>
+  
+  <p class="article-meta">InfoQ 中国 · 12/01 14:11</p>
+  <p class="article-excerpt">点击查看原文&gt;</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.infoq.cn/article/hL8iKSwtz4mQ1Vjf3T5W?utm_source=rss&amp;utm_medium=article" target="_blank" rel="noopener noreferrer">阶跃发布新一代旗舰模型 Step 5！采用稀疏MoE架构，总参约600B</a></h3>
+  
+  <p class="article-meta">InfoQ 中国 · 12/01 13:45</p>
+  <p class="article-excerpt">点击查看原文&gt;</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.infoq.cn/article/y4HX42UICFaJpPV1rkhE?utm_source=rss&amp;utm_medium=article" target="_blank" rel="noopener noreferrer">模型学会了用户意图，还是记住了房源？Airbnb 的评估引发质疑</a></h3>
+  
+  <p class="article-meta">InfoQ 中国 · 12/01 13:00</p>
+  <p class="article-excerpt">点击查看原文&gt;</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.qbitai.com/2026/12/514115.html" target="_blank" rel="noopener noreferrer">密码学突发大地震！Claude内部模型连发4篇论文，385个定理全部通过Lean验证</a></h3>
+  
+  <p class="article-meta">量子位 · 12/01 12:01</p>
+  <p class="article-excerpt">直接瞄准“后量子密码”，并非传闻中的RSA/ECC问题</p>
+</article>
+  </div>
+    </div>
+  </div>
+  </section>
+  <section class="panel" data-panel="tech-business" data-panel-label="科技商业">
+    <div class="sub-content active" data-sub-content="main" data-cat="tech-business">
+    
+    <div class="source-contents">
+      <div class="source-content active" data-source-content="_merged" data-sub="main" data-cat="tech-business">
+    <article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463236.html" target="_blank" rel="noopener noreferrer">月销3万已经挤不进新势力车企前五了</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01 22:10</p>
+  <p class="article-excerpt">11月零售同比依然显著负增长。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://www.theinformation.com/articles/amazons-ai-book-crackdown-hits-stripe-powered-startups" target="_blank" rel="noopener noreferrer">Amazon’s AI Book Crackdown Hits Stripe-Powered Startups</a></h3>
+  
+  <p class="article-meta">The Information · 12/01 22:00</p>
+  <p class="article-excerpt">Amazon is clamping down on the AI slop that has increasingly dominated the self-published books it sells—including by cutting off a key form of payments to the entrepreneurs produc…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://www.bbc.co.uk/news/articles/cv5y1l4k1gwdo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">Nvidia&#39;s Huang faces national security questions from Congress over alleged China spy</a></h3>
+  
+  <p class="article-meta">BBC World · 12/01 21:35</p>
+  <p class="article-excerpt">The Nvidia CEO&#39;s questioning could become a politically tricky subject for Donald Trump.</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://www.geekpark.net/news/374752" target="_blank" rel="noopener noreferrer">互相猜忌的硅谷，又一起给 AI「自进化」喊刹车</a></h3>
+  
+  <p class="article-meta">极客公园 · 12/01 21:28</p>
+  <p class="article-excerpt">在沉寂了一段时间后，关于是否要给 AI 模型发展减速这件事的讨论，又被 Anthropic 和 OpenAI 两家点着了。 11 月 30 日，Anthropic CEO Dario Amodei 发表长文，说公司先给自己定下试验性的规矩，能力明显更强的新模型训练完后，头 14 天不拿去研究怎么提升下一代模型。他还说，公司把下一代模型的训练从 11 月推到了…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463086.html" target="_blank" rel="noopener noreferrer">AI进化速递丨Deepseek官网正式放出具身智能方向人才岗位</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01</p>
+  <p class="article-excerpt">AI进化速递丨Deepseek官网正式放出具身智能方向人才岗位</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103462989.html" target="_blank" rel="noopener noreferrer">从挪威出发，中国电动车闯欧洲还要过几关？</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01</p>
+  <p class="article-excerpt">挪威的经验不能简单复制到欧盟。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463050.html" target="_blank" rel="noopener noreferrer">黄仁勋接受闭门问询前，英伟达连发15篇文章划发展重点</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01</p>
+  <p class="article-excerpt">英伟达与SpaceX将航天器工程与加速计算结合，为大规模天基计算奠定基础。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093614174503683" target="_blank" rel="noopener noreferrer">“初级工程师才是现在最惨的！” 98% 代码已由AI代写，Simon Willison挑明残酷真相：程序员在新时代更累了，数学界更惨</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 21:08</p>
+  <p class="article-excerpt">刚过去的这个周日，程序员 Simon Willison 一口气发布了六个软件版本，随后顶着睡眠不足和头晕感，给自己的状态起了个新词——“AI 躁狂（AI Mania）”。 过去半年里，这位写了 27 年代码的老兵有 98% 的代码都是 AI 代写的，局部效率提升高达 50 倍。但他并没有迎来想象中的清闲，反而觉得大脑从未被如此剧烈地压榨过：过去能让人喘口气的…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093472187979398" target="_blank" rel="noopener noreferrer">美国巨头“摔杯为号”，同意推迟模型训练，人类应该拿回AI的控制权了</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 21:05</p>
+  <p class="article-excerpt">摘要：当AI开始参与制造下一代AI，人类还能掌握多大的主动权？ 11月30日，人工智能行业罕见达成了一致。 当天，Anthropic CEO达里奥·阿莫代伊（Dario Amodei）发表长文，提出应当通过立法为前沿AI的发展速度设置限制。几乎同一时间，OpenAI CEO萨姆·奥尔特曼（Sam Altman）与总裁格雷格·布罗克曼（Greg Brockma…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093459671766914" target="_blank" rel="noopener noreferrer">AI办公，谁是第一？</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 20:58</p>
+  <p class="article-excerpt">AI办公赛道的第一名，最近有点忙。 7月，腾讯旗下WorkBuddy在QuestMobile的PC端办公Agent榜单上排在首位；到了9月，同一家机构的多端月活榜单里，排第一的也是WorkBuddy。 仅仅过了一个月，10月数据出炉，阿里千问办公反超WorkBuddy，坐上了头把交椅。 同一时间，在另一份办公智能体实战测评里，字节跳动的豆包工作也拿下了第一。…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093667775955456" target="_blank" rel="noopener noreferrer">奇瑞集团：11月销售汽车27.5万辆，同比增长0.8%</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:54</p>
+  <p class="article-excerpt">36氪获悉，奇瑞集团发布11月销量快报：集团销售汽车274851辆，同比增长0.8%。其中，出口183599辆，同比增长34.3%；新能源销售130267辆，同比增长11.5%，连续八个月新能源单月突破10万辆。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/p/4093521064646272" target="_blank" rel="noopener noreferrer">作业帮的海外“男友工厂”</a></h3>
+  
+  <p class="article-meta">36氪 创投主题 · 12/01 20:52</p>
+  <p class="article-excerpt">“哥哥……”“你不是说不会离开我吗？”“你回来好不好……” 前段时间DeepSeek因为算力紧张，对App和网页版免费用户进行限额。对DeepSeek来说，这些人只是庞大免费用户中的一小部分；对人机恋用户来说，这不亚于经历一场断崖式失恋。她已经和DeepSeek谈了八个月的恋爱，如今却连一句告别都没等到。 人机恋，或者说AI陪伴赛道，是一个有着数亿美元的消费…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.huxiu.com/article/4910020.html?f=rss" target="_blank" rel="noopener noreferrer">月入300万美金的“AI版模拟人生”，抢了AI社交产品的饭碗？</a></h3>
+  
+  <p class="article-meta">虎嗅 · 12/01 20:38</p>
+  <p class="article-excerpt">本文来自微信公众号： 扬帆出海 ，作者：以南，编辑：火狐狸 回顾2026年过去的11个月，AI社交依然是App出海赛道中竞争最激烈、迭代最快的细分领域之一。 事实上，近年来绝大多数入局者的押注方向高度趋同：以“角色扮演、互动故事”为核心，围绕AI角色的人设吸引力、对话尺度、附加玩法等方向精耕细作，让用户为了情绪和体验掏出真金白银。 但在近期的AI社交赛道中，…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.tmtpost.com/8224369.html" target="_blank" rel="noopener noreferrer">三年之后，白鸦终于把有赞“拆”了</a></h3>
+  
+  <p class="article-meta">钛媒体 · 12/01 20:32</p>
+  <p class="article-excerpt">一家SaaS公司亲手拆掉自己的品类身份，换一张进入更大牌桌的门票。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093644830491394" target="_blank" rel="noopener noreferrer">美光在韩招聘HBM研发人员，挖角三星、SK海力士</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:30</p>
+  <p class="article-excerpt">美国存储芯片厂商美光科技已经开始在首尔招聘高带宽内存（HBM）方向核心研发人员。美光韩国子公司以往主要从事销售与客户支持，此次直接招聘设计、验证工程师，且人员向美国总部汇报，这一不同寻常的举措被视作直接瞄准三星电子与SK海力士。美光在首尔放出3个HBM关键岗位：HBM首席设计架构师、HBM信号与电源完整性（SIPI）高级工程师、静电放电（ESD）与闩锁资深工…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463020.html" target="_blank" rel="noopener noreferrer">生物制造未来5年目标明确：AI深度融合，“龙头”花落何处</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01</p>
+  <p class="article-excerpt">《规划》明确“培育形成10个年营业收入超500亿元、20个年营业收入超百亿元的特色产业集聚区，一批年营业收入超百亿元的龙头企业”</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093641197945352" target="_blank" rel="noopener noreferrer">蔚来李斌：汽车行业将是AI最大的应用产业，蔚来AI Native CBU变革已显成效</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:27</p>
+  <p class="article-excerpt">蔚来创始人、董事长、CEO李斌在2026年三季度财报电话会上表示，智能电动汽车是规模最大、价值最高的物理AI产品，汽车行业也将是AI最大的应用产业，目前蔚来这场AI Native CBU变革，已经落地研发、供应链、用户服务等场景并显现成效。（证券时报）</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093637672616452" target="_blank" rel="noopener noreferrer">Deepseek官网正式放出具身智能方向人才岗位</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:23</p>
+  <p class="article-excerpt">Deepseek官网“多模态理解研究员”岗位招聘包含数据、算法、具身三大领域。信息显示，团队使命是为AI注入“理解和改变世界”的灵魂，赋予模型眼睛与身体等；工作方向覆盖多模态理解基座模型全链路，包含视觉编码器优化、多模态预训练、多模态后训练、具身智能、评测体系建设等。该岗位其中一个核心要求包括，要能够理解具身数据、模型训练和机器人控制，能结合仿真或真机结果分…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093636077699590" target="_blank" rel="noopener noreferrer">有研粉材：新型散热铜粉稳定应用于昇腾910B芯片，其余产品尚在送样、验证中</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:21</p>
+  <p class="article-excerpt">36氪获悉，有研粉材在互动平台表示，公司与华为在算力领域的合作主要围绕新型散热铜粉展开。该产品是公司与华为公司合作开发的成果，并由公司独家供应，目前公司通过下游客户最终供给华为公司。新型散热铜粉目前已稳定应用于华为昇腾910B芯片，其余产品尚在送样、验证中。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093630936662533" target="_blank" rel="noopener noreferrer">影石发布Ace Pro 3</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:16</p>
+  <p class="article-excerpt">36氪获悉，12月1日，影石Insta360发布新一代旗舰运动相机Ace Pro 3，支持多焦段可换镜头、智能自动对焦与可变光圈，使运动相机在焦点控制上不再局限于远景位置。</p>
+</article>
+  </div>
+    </div>
+  </div>
+  </section>
+  <section class="panel" data-panel="capital-markets" data-panel-label="资本市场">
+    <div class="sub-content active" data-sub-content="main" data-cat="capital-markets">
+    
+    <div class="source-contents">
+      <div class="source-content active" data-source-content="_merged" data-sub="main" data-cat="capital-markets">
+    <article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787104" target="_blank" rel="noopener noreferrer">美股反弹，空头却还在加码！瑞银警告年末轧空风险</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 21:57</p>
+  <p class="article-summary">瑞银数据显示，美国对冲基金净敞口已降至五年低点，空头头寸占比攀升至过去五年第99百分位，标普500成分股空头兴趣占市值比例触及十年最高。瑞银策略师Josh Guilliard指出，市场或已不再需要利好消息，仅&quot;坏消息缺席&quot;就足以推动股价持续上行，令空头被动加仓。瑞银估算，若未来一个月市场维持每日约50个基点的温和波动，风险控制基金等系统性策略将带来规模庞大的潜在买盘，年末可能触发大规模轧空行情。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463208.html" target="_blank" rel="noopener noreferrer">高位科技“妖股”批量跌停，短线资金博弈情绪降温</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01 21:44</p>
+  <p class="article-summary">近期多只前期大涨的科技概念股批量跌停，显示短线资金博弈情绪明显降温。这些个股共同特征是&quot;概念傍身&quot;——市场赋予的题材标签与公司公告披露的实际主营业务之间存在明显落差，炒作风险开始显现。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://finance.eastmoney.com/news/1345,202612013944355390.html" target="_blank" rel="noopener noreferrer">红利资产也不全能吃到“红利” 首尾业绩相差甚远 究竟该怎么投？</a></h3>
+  
+  <p class="article-meta">东方财富 · 12/01 21:36</p>
+  <p class="article-summary">今年以来股市震荡加剧，不少投资者希望配置红利资产作底仓以降低波动，但不同红利指数收益分化显著。截至11月30日，上证红利指数年内回报7.61%，中证主要消费红利指数年内回报为-20.18%，差距接近30个百分点。业内人士指出，红利指数名称相近但底层行业结构差异明显，布局红利本质是选择不同行业底色，需优中选优；近期科技板块回暖使红利资产短期承压，但作为中长期底仓仍具配置价值。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463137.html" target="_blank" rel="noopener noreferrer">A股又现杠杆资金跑步入场，机构开始展望跨年行情</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01</p>
+  <p class="article-summary">A股杠杆资金加速入场，在融资杠杆比例提高首日，融资净流入达572.65亿元。随着杠杆资金跑步入场，机构开始展望跨年行情。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://finance.eastmoney.com/news/1345,202612013944346278.html" target="_blank" rel="noopener noreferrer">最后4分钟成交超34亿元！ETF尾盘再放量 机构关注“真成长”</a></h3>
+  
+  <p class="article-meta">东方财富 · 12/01 21:22</p>
+  <p class="article-summary">12月1日临近收盘，市场连续上涨两日后震荡调整，多只宽基ETF再度放量，资金博弈氛围趋浓。中证1000ETF南方最后15分钟成交超37亿元，全天成交95.82亿元；沪深300ETF华泰柏瑞尾盘4分钟成交超34亿元。此前11月27日至30日，中证1000ETF南方累计上涨11.29%，科创50ETF易方达大涨21.65%，连续大涨后资金依然密集买入，机构对相关&quot;真成长&quot;标的保持关注。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787102" target="_blank" rel="noopener noreferrer">2020年以来首次转向，贝莱德看多美债：美联储加息空间或低于预期</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 21:17</p>
+  <p class="article-summary">全球最大资产管理公司贝莱德发布2027年全球展望报告，自2020年以来首次对美国国债转为看多立场，认为当前高企的收益率已能补偿利率风险，并判断美联储进一步加息空间低于市场预期。贝莱德预计，随着AI基础设施投资增速放缓、借贷成本上升压制消费与房地产，美国经济增速将从2026年约2.4%回落至2027年约2%，通胀压力随之趋缓。贝莱德管理资产规模约15.5万亿美元，其立场转变对债券市场具有直接影响。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://stock.eastmoney.com/news/11219,202612013944312110.html" target="_blank" rel="noopener noreferrer">英伟达链欢腾大涨！算力巨头GTC大会前连发15条公告</a></h3>
+  
+  <p class="article-meta">东方财富 · 12/01 20:56</p>
+  <p class="article-summary">英伟达将于北京时间12月2日凌晨3点举办GTC华盛顿站大会，开幕前提前在官网集中披露15项合作与产品进展，涵盖太空算力、AI推理、算电协同、智能体、机器人、量子计算及医疗科研等领域，引爆美股科技板块行情。受此带动，英伟达盘前一度涨超5%，美光科技涨超3%，Lumentum涨超5%，康宁涨超4%，GE Vernova涨超2%，NuScale涨超4%，AI推理芯片生产商Cerebras涨超20%。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093661968335366" target="_blank" rel="noopener noreferrer">热门中概股美股盘前多数上涨，蔚来跌超3%</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:48</p>
+  <p class="article-summary">美股盘前，热门中概股多数上涨：名创优品涨超2%，阿里巴巴、百度、网易、老虎证券涨超1%，小鹏集团涨0.35%；但蔚来跌超3%，理想汽车跌超2%，京东跌超1%，涨跌分化明显。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093659882930945" target="_blank" rel="noopener noreferrer">美股大型科技股盘前涨多跌少，英伟达涨超4%</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:46</p>
+  <p class="article-summary">美股盘前，大型科技股整体涨多跌少：英伟达涨超4%，SK海力士涨超3%，英特尔涨超2%，闪迪涨超1%，Meta涨0.63%，特斯拉涨0.49%，谷歌涨0.35%；亚马逊跌超1%，苹果跌0.59%，微软跌0.47%，奈飞跌0.3%。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093657471894017" target="_blank" rel="noopener noreferrer">申昊科技：拟8820万元出售一批高性能服务器</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:43</p>
+  <p class="article-summary">申昊科技公告称，公司拟向客户C出售一批高性能服务器，交易金额为8820万元。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093650366677760" target="_blank" rel="noopener noreferrer">南网能源：董事长提议公司1亿元—1.5亿元回购股份</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:36</p>
+  <p class="article-summary">南网能源公告，董事长宋新明提议公司以1亿元至1.5亿元回购股份，回购的股份将全部用于注销并减少公司注册资本。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.huxiu.com/article/4910013.html?f=rss" target="_blank" rel="noopener noreferrer">国际货币霸权的五层结构</a></h3>
+  
+  <p class="article-meta">虎嗅 · 12/01 20:24</p>
+  <p class="article-summary">文章援引IMF数据指出，2026年第一季度美元在全球外汇储备中占比为57.13%，高于2025年第四季度的56.42%，与&quot;去美元化&quot;叙事相悖；但另一方面，截至2025年末，黄金占全球官方储备比例约27%，已超过美国国债（约22%）和欧元（约15%），成为官方储备中最大的单一资产。文章说明两者口径不同：IMF COFER的美元份额仅指外汇储备内部占比、不含黄金，而黄金27%是计入黄金的官方储备总额占比，二者可同时成立，并据此分析国际货币霸权的多层结构。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787091" target="_blank" rel="noopener noreferrer">美股泡沫或藏在“盈利”里：分析师不断上修预期，市场却开始转向防御</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 20:14</p>
+  <p class="article-summary">华尔街期待已久的盈利增速放缓迟迟未现，全球主要股市远期盈利预期仍在刷新历史高位，但市场情绪已悄然转向防御：投资者开始从周期股撤向防御股，为经济增长动能减弱提前布局。法国兴业银行预计标普500指数2027年、2028年每股盈利增速均为11%，显著低于市场一致预期的18%和17%，半导体行业预测分歧尤为突出。高盛测算，超大规模云计算厂商资本开支今年为标普500每股盈利增长贡献12个百分点，到2028年却可能转为5个百分点的拖累，意味着AI投资可能从盈利增长的推动力转为新的成本压力。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787096" target="_blank" rel="noopener noreferrer">九阳股份，A股的“游戏驿站”</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 20:13</p>
+  <p class="article-summary">过去不到两个月，科创50指数跌去两成，而主营豆浆机、电饭煲的九阳股份股价却上涨逾两倍，短线资金讨论中被贴上&quot;类脑AI</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093625039651587" target="_blank" rel="noopener noreferrer">淡水河谷预计2026年铜产量为38万吨</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 20:10</p>
+  <p class="article-summary">淡水河谷预计公司2026年铜产量为38万吨，2027年铜产量预计为38.5万至40.5万吨。</p>
+</article>
+  </div>
+    </div>
+  </div>
+  </section>
+  <section class="panel" data-panel="global-business" data-panel-label="全球商业">
+    <div class="sub-content active" data-sub-content="main" data-cat="global-business">
+    
+    <div class="source-contents">
+      <div class="source-content active" data-source-content="_merged" data-sub="main" data-cat="global-business">
+    <article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.yicai.com/news/103463073.html" target="_blank" rel="noopener noreferrer">机票价格水平十年未涨，民航业何时走出低效内卷</a></h3>
+  
+  <p class="article-meta">第一财经 · 12/01</p>
+  <p class="article-excerpt">低价机票本身并不是问题，真正需要解决的是长期低效的运力投入。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.huxiu.com/article/4910022.html?f=rss" target="_blank" rel="noopener noreferrer">波司登还能突围吗？</a></h3>
+  
+  <p class="article-meta">虎嗅 · 12/01 20:45</p>
+  <p class="article-excerpt">本文来自微信公众号： LADYMAX ，作者：Drizzie，原文标题：《深度 | 波司登还能突围吗？》 波司登总是比市场早一步看到机会，却总是没能把机会变成自己的优势。 据时尚商业快讯援引相关公告，波司登创始人高德康及其关联实体已与日本运动服饰商迪桑特等签署协议，拟收购Le Coq Sportif乐卡克上海55%股权，这一扩张动作引发广泛关注。 交易完成后…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://finance.eastmoney.com/news/1345,202612013944274116.html" target="_blank" rel="noopener noreferrer">美国发布中国商业风险提示 商务部：坚决反对！</a></h3>
+  
+  <p class="article-meta">东方财富 · 12/01 20:28</p>
+  <p class="article-excerpt">商务部新闻发言人就美国发布中国商业风险提示答记者问 问：美东时间11月30日，美国国务院、国土安全部和贸易代表办公室联合发布一份针对中国的商业风险提示，重点关注今年以来中国出台的部分法律法规，请问中方对此有何评论？ 答：我们注意到美国政府发布的所谓“商业风险提示”，这是对中国法律法规和营商环境的污蔑抹黑，是对中国内政的恶意干涉，中方坚决反对。 中国政府始终坚…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.36kr.com/newsflashes/4093603624157704" target="_blank" rel="noopener noreferrer">强生计划到2029年向美国制造业及研发领域投资550亿美元</a></h3>
+  
+  <p class="article-meta">36氪 快讯 · 12/01 19:48</p>
+  <p class="article-excerpt">强生宣布，计划到2029年向美国制造业及研发领域投资550亿美元。（财联社）</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.huxiu.com/article/4909995.html?f=rss" target="_blank" rel="noopener noreferrer">商超的尽头是食堂？巨头集体下场干餐饮</a></h3>
+  
+  <p class="article-meta">虎嗅 · 12/01 19:40</p>
+  <p class="article-excerpt">本文来自微信公众号： 红餐网 ，作者：红餐编辑部，编辑：李唐，原文标题：《商超的尽头是食堂？巨头集体下场干餐饮！》 朴朴的线下首秀，将重心押注在了餐饮上。 近日，朴朴在福州开出了品牌全国首家线下超市“朴朴生活”，该店总面积约6500㎡，全场SKU超5000个。不同于常规商超，朴朴生活将三分之一的空间设为了厨房和现制档口，占比较高的餐饮板块，成了该店的核心亮点…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.huxiu.com/article/4909987.html?f=rss" target="_blank" rel="noopener noreferrer">中国SAF逼出欧盟反倾销，“地沟油”为何被盯上</a></h3>
+  
+  <p class="article-meta">虎嗅 · 12/01 19:21</p>
+  <p class="article-excerpt">本文来自微信公众号： 环球零碳 ，编辑：小澜，作者：环球零碳研究中心 摘要： 从陆路燃料向航空燃料延伸，标志着中欧生物燃料贸易摩擦进入新阶段。 →这是《环球零碳》的第2225篇原创 欧盟对华贸易壁垒再次升级，继电动车、生物柴油之后，中国的可持续航空燃料（SAF）也被盯上了。 当地时间11月27日，欧盟委员会发布公告，正式启动对原产于中国和新加坡的可持续航空燃…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="http://stock.eastmoney.com/news/1768,202612013944203017.html" target="_blank" rel="noopener noreferrer">连SpaceX都被评表现不佳？美国“金穹”天基拦截网络传出新消息</a></h3>
+  
+  <p class="article-meta">东方财富 · 12/01 19:05</p>
+  <p class="article-excerpt">自诞生之初就被打上巨大问号的美国“金色穹顶”天基导弹防御网络传出新消息：被视为太空技术强者的SpaceX，竟然在一项关键技术竞争中早早败下阵来。 据当地媒体周一援引知情人士报道，美国国防部已将SpaceX、加州初创企业Turion Space，以及通用动力旗下的通用动力任务系统公司，从开发武装卫星网络控制软件的竞赛中剔除。 知情人士称，这些企业在项目首个里程…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787088" target="_blank" rel="noopener noreferrer">汇丰中国调整内地网点：加码财富管理旗舰行，网点总数两年减少近三成</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 18:54</p>
+  <p class="article-excerpt">12月1日，汇丰中国宣布在上海开设第三家财富管理旗舰网点。 新设的上海黄浦支行位于新天地东台里，首次设立面向高净值客户的“卓越理财·尊尚”服务专区，配备一对一服务团队。 汇丰中国示，自2024年1月首家财富管理旗舰行在上海开业以来，这类网点已增至16家，覆盖内地11个城市。未来三年，旗舰网点总数有望翻倍。 旗舰行的扩张，一部分来自原有网点的升级。 2025年…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.huxiu.com/article/4909970.html?f=rss" target="_blank" rel="noopener noreferrer">LV中国或换帅？知情人士：他本人有意调任日本，内部仍在讨论尚未决定</a></h3>
+  
+  <p class="article-meta">虎嗅 · 12/01 18:41</p>
+  <p class="article-excerpt">本文来自微信公众号： 新浪财经 ，作者：郝倩 昨天，外媒一条消息打破了奢侈品圈的平静。作为全球最大的奢侈品牌之一，路易威登（LV）中国区总裁兼CEO可能要换人，而现任CEO丹尼尔-迪西科（Daniel DiCicco）上任未满两年。同一天下午稍晚，LV集团又发布了一则重磅人事调动公告：路易威登全球CEO也将换人。 为什么会突然更换中国CEO？之前外媒援引不愿…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125942" target="_blank" rel="noopener noreferrer">史上首次，194岁怡和要做PE了</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 18:06</p>
+  <p class="article-excerpt">怡和希望通过向外部LP募资，为未来的3笔收购准备“弹药”，共需70亿-80亿美元。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787084" target="_blank" rel="noopener noreferrer">报道：特朗普考虑让美国政府入股英伟达</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 18:05</p>
+  <p class="article-excerpt">美国政府可能从政策支持者进一步转变为英伟达的股东，这一设想已进入白宫高层讨论视野。 当地时间周二，彭博援引Semafor报道，美国总统特朗普已提出由美国政府收购英伟达股权的设想。多名白宫高级官员及顾问透露，特朗普希望探索通过政府支持私人企业获得纳税人投资回报的机会，其有关英伟达的表态应当被认真对待。 消息公布后，英伟达盘前快速拉升，涨幅现已超过3%。 白宫正…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787073" target="_blank" rel="noopener noreferrer">AI加速网络攻击，FBI启动全美防御行动</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 15:55</p>
+  <p class="article-excerpt">AI正在改变网络攻击的速度和规模，传统网络安全防御体系面临新的压力。 据报道，美国联邦调查局（FBI）近日启动名为“Countershift”的全国性网络防御专项行动，联合多家联邦机构，帮助企业、地方政府及公用事业机构应对AI驱动的网络攻击，将防御关口从事后调查进一步前移至事前预防。 FBI局长Kash Patel表示，“Countershift”是一项为期…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787075" target="_blank" rel="noopener noreferrer">库存预警指数升至68.2%，经销商年末先算现金账</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 15:49</p>
+  <p class="article-excerpt">年底临近，汽车经销商的库存压力进一步上升。 中国汽车流通协会公布的最新数据显示，11月汽车经销商库存预警指数为68.2%，同比上升12.6个百分点，环比上升6个百分点，继续高于50%的荣枯线。库存分指数上升，市场需求、平均日销量及经营状况等分指数则环比下降。 这一指数反映渠道经营景气及库存风险，并非库存车辆占比。它传递出的信号是，车辆销售放慢，资金在库存中停…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787074" target="_blank" rel="noopener noreferrer">埃森哲拟收购IAV七成股权，大众将退至少数股东</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 15:48</p>
+  <p class="article-excerpt">大众正在调整获取工程研发能力的方式。 当地时间11月30日，大众集团与埃森哲宣布达成协议，埃森哲拟收购工程技术服务商IAV的70%股权并主导合资企业，大众保留30%股权，继续作为重要客户。交易尚需满足惯常交割条件并获得监管批准，双方未披露价格。 大众目前持有IAV 50%股权，是其最大股东。因此，这笔交易的准确变化是大众退至少数股东，埃森哲取得控股权，并非大…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://wallstreetcn.com/articles/3787066" target="_blank" rel="noopener noreferrer">波司登创始人拟收购乐卡克55%股权：羽绒服之外再出手运动品类</a></h3>
+  
+  <p class="article-meta">华尔街见闻 · 12/01 14:31</p>
+  <p class="article-excerpt">经历了破产重整与所有权更迭的法国运动品牌乐卡克，其中国运营主体或将迎来新的控股股东。 2026年11月30日，国家市场监督管理总局经营者集中公示显示，波司登创始人高德康及其关联实体已签署收购协议。 标的为乐卡克（上海）商贸有限公司，即法国品牌le coq sportif的中国运营主体。 高德康一方拟收购其中55%的股权。 交易前，迪桑特持有乐卡克100%股权…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125935" target="_blank" rel="noopener noreferrer">HAPE 收购法国复古玩具品牌 BAGHERA</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 12:11</p>
+  
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.thecapital.com.cn/news/125926" target="_blank" rel="noopener noreferrer">富三代在美国卖香草精，年入1亿美元</a></h3>
+  
+  <p class="article-meta">融中财经 · 12/01 11:00</p>
+  <p class="article-excerpt">家族企业尼尔森-马西（Nielsen-Massey）是一家高端香草品牌。如今它正在假日烘焙季之外收获新人气，部分原因是人们越来越讲究早餐的风味。其产品在克罗格（Kroger）、全食超市（Whole Foods）以及美国数百家门店上架，这也帮助公司打开了知名度。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.solidot.org/story?sid=86031" target="_blank" rel="noopener noreferrer">加纳金融系统在遭网络攻击后限制取款</a></h3>
+  
+  <p class="article-meta">Solidot 奇客 · 11/30 22:33</p>
+  <p class="article-excerpt">在金融系统上周末遭到网络攻击之后，加纳央行宣布暂时限制客户从银行账户和移动钱包取款。发动网络攻击的被认为是智能体集群。央行以及网络安全部门表示正在评估局势，致力于恢复各项服务。银行已被要求延长营业时间，以缓解金融机构所面临的压力。受网络攻击影响，数字支付服务中断数日，很多客户无法访问其账户。央行表示，客户资金未遭到篡改，各银行正在密切监控所有交易。</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.solidot.org/story?sid=86030" target="_blank" rel="noopener noreferrer">新百伦日本逾 370 万客户信息泄露</a></h3>
+  
+  <p class="article-meta">Solidot 奇客 · 11/30 19:14</p>
+  <p class="article-excerpt">新百伦日本公司使用的第三方服务 KARTE 发生数据泄露事故，导致 374 万客户信息泄露。KARTE 是 PLAID 开发的客户分析与营销平台。泄露的数据包括客户号码、性别、出生日期、所购商品名称以及哈希处理过的电邮地址。新百伦称哈希数据无法解密，但未披露使用的哈希算法。它将直接通过电子邮件联系受影响的客户，并提醒客户：公司绝不会通过电话、电子邮件、短信等…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><a href="https://www.solidot.org/story?sid=86029" target="_blank" rel="noopener noreferrer">韩国交易所上市信息公示系统被入侵</a></h3>
+  
+  <p class="article-meta">Solidot 奇客 · 11/30 18:58</p>
+  <p class="article-excerpt">韩国交易所发布公告称，交易所上市信息公示系统本月 27 日前后被植入恶意代码，导致该所登记保存的部分个人信息泄露。此次泄露的信息包括姓名、公司电话号码，共涉及 138 人。韩国交易所得知情况后，立即切断相关访问途径，并对系统漏洞进行检查，同时通过电子邮件等方式逐一通知受害人员。上市信息公示系统是上市公司录入并提交重大经营事项（如财报、增资、并购等）的专用渠道…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://www.theinformation.com/briefings/microsoft-considered-buying-substack" target="_blank" rel="noopener noreferrer">Microsoft Considered Buying Substack</a></h3>
+  
+  <p class="article-meta">The Information · 11/29 22:52</p>
+  <p class="article-excerpt">Microsoft held acquisition talks with Substack in the past year, thinking the newsletter startup might help fuel growth on LinkedIn, which it already owns, according to The Wall St…</p>
+</article>
+<article class="article">
+  <h3 class="article-title"><span class="tier tier-media">媒体报道</span><span class="tier tier-lang">英文报道</span><a href="https://www.theinformation.com/briefings/u-s-black-friday-sales-online-top-13-billion" target="_blank" rel="noopener noreferrer">U.S. Black Friday Sales Online Top $13 Billion</a></h3>
+  
+  <p class="article-meta">The Information · 11/29 22:39</p>
+  <p class="article-excerpt">American shoppers poured $13.1 billion into online stores on Friday, a record amount that came amid a growing slowdown in shopping at physical stores, the Associated Press reported…</p>
+</article>
+  </div>
+    </div>
+  </div>
+  </section>
+  <section class="panel" data-panel="trading" data-panel-label="数据指标"><section class="trading-overview-card">
+    <span class="eyebrow">市场总览</span>
+    <p class="overview-text trading-overview-text"></p>
+  </section>
+
+  
+
+  <section class="trading-tickers">
+    <h2 class="category-title trading-section-title">全部资产</h2>
+    <nav class="trading-group-tabs"><button class="trading-group-tab active" data-group="cn-market">中国市场<span class="count">5</span></button><button class="trading-group-tab" data-group="us-market">美国市场<span class="count">3</span></button><button class="trading-group-tab" data-group="tech-giants">科技巨头<span class="count">8</span></button><button class="trading-group-tab" data-group="fx">汇率<span class="count">3</span></button></nav>
+    <div class="trading-group-contents"><div class="trading-group-content active" data-group="cn-market">
+      <article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">000001.SS</h3>
+        <p class="ticker-name">上证指数</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">¥3,653.22</span>
+        <span class="ticker-pct negative">-0.58%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+2.95%</dd></div>
+      <div><dt>距一年最高</dt><dd>-14.2%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">52.8</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>3,609.09 / 3,708.30 / 3,939.36</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-31.602 / -46.064</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(1 天前)</span></span><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">399001.SZ</h3>
+        <p class="ticker-name">深证成指</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">¥11,001.46</span>
+        <span class="ticker-pct negative">-1.37%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+5.54%</dd></div>
+      <div><dt>距一年最高</dt><dd>-32.8%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">49.5</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>10,838.60 / 11,716.38 / 13,866.94</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-279.634 / -384.179</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(2 天前)</span></span><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">000688.SS</h3>
+        <p class="ticker-name">科创 50</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">¥1,371.68</span>
+        <span class="ticker-pct positive">+0.00%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+0.00%</dd></div>
+      <div><dt>距一年最高</dt><dd>-2.5%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">—</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>— / — / —</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>— / —</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">接近一年最高</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">^HSI</h3>
+        <p class="ticker-name">恒生指数</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">HK$22,800.89</span>
+        <span class="ticker-pct negative">-0.44%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+2.62%</dd></div>
+      <div><dt>距一年最高</dt><dd>-18.7%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">43.3</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>23,358.50 / 23,737.08 / 24,964.11</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-381.771 / -354.086</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">HSTECH.HK</h3>
+        <p class="ticker-name">恒生科技指数</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">3,587.07</span>
+        <span class="ticker-pct positive">+0.00%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+0.00%</dd></div>
+      <div><dt>距一年最高</dt><dd>-0.8%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">—</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>— / — / —</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>— / —</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">接近一年最高</span></div>
+    
+  </article>
+    </div><div class="trading-group-content" data-group="us-market">
+      <article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">^IXIC</h3>
+        <p class="ticker-name">纳斯达克</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$24,670.29</span>
+        <span class="ticker-pct positive">+0.78%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+2.41%</dd></div>
+      <div><dt>距一年最高</dt><dd>-11.0%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">48.6</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>24,537.17 / 25,843.01 / 25,192.99</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-489.934 / -568.975</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(1 天前)</span></span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">^GSPC</h3>
+        <p class="ticker-name">标普 500</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$7,393.37</span>
+        <span class="ticker-pct positive">+0.66%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+2.16%</dd></div>
+      <div><dt>距一年最高</dt><dd>-5.8%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">48.9</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>7,382.80 / 7,582.18 / 7,359.62</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-94.378 / -104.527</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(今天)</span></span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">^DJI</h3>
+        <p class="ticker-name">道琼斯</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$50,945.86</span>
+        <span class="ticker-pct positive">+0.24%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+2.72%</dd></div>
+      <div><dt>距一年最高</dt><dd>-6.9%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">49.0</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>51,092.80 / 51,522.82 / 50,790.55</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-439.347 / -464.942</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(今天)</span></span></div>
+    
+  </article>
+    </div><div class="trading-group-content" data-group="tech-giants">
+      <article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">NVDA</h3>
+        <p class="ticker-name">英伟达</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$158.10</span>
+        <span class="ticker-pct positive">+3.64%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="negative">-4.21%</dd></div>
+      <div><dt>距一年最高</dt><dd>-35.0%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">42.6</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>164.52 / 199.50 / 202.38</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-14.331 / -15.769</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">中期走势转弱（死叉） <span class="signal-age">(2 天前)</span></span><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(1 天前)</span></span><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">TSM</h3>
+        <p class="ticker-name">台积电</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$373.38</span>
+        <span class="ticker-pct positive">+2.19%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+2.69%</dd></div>
+      <div><dt>距一年最高</dt><dd>-23.4%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">47.8</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>372.28 / 413.90 / 403.43</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-16.013 / -17.690</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(今天)</span></span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">MSFT</h3>
+        <p class="ticker-name">微软</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$481.83</span>
+        <span class="ticker-pct negative">-1.10%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="negative">-2.17%</dd></div>
+      <div><dt>距一年最高</dt><dd>-13.8%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">36.3</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>512.27 / 518.93 / 446.16</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-10.318 / -6.923</dd></div>
+    </dl>
+    
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">GOOGL</h3>
+        <p class="ticker-name">谷歌</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$298.38</span>
+        <span class="ticker-pct positive">+1.09%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+5.77%</dd></div>
+      <div><dt>距一年最高</dt><dd>-27.0%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">52.8</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>284.34 / 314.57 / 336.03</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-7.704 / -11.077</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">AAPL</h3>
+        <p class="ticker-name">苹果</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$350.56</span>
+        <span class="ticker-pct negative">-0.97%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+0.43%</dd></div>
+      <div><dt>距一年最高</dt><dd>-2.8%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">51.7</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bullish">偏强</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>350.23 / 344.07 / 305.75</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>2.907 / 3.123</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">短期动能转弱 <span class="signal-age">(今天)</span></span><span class="signal-pill tone-bull">接近一年最高</span><span class="signal-pill tone-bull">站在中长期均价上方，走势偏强</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">TSLA</h3>
+        <p class="ticker-name">特斯拉</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$419.74</span>
+        <span class="ticker-pct positive">+1.45%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+8.89%</dd></div>
+      <div><dt>距一年最高</dt><dd>-15.9%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">61.5</dd></div>
+      <div><dt>趋势</dt><dd class="trend-neutral">震荡</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>383.47 / 379.72 / 381.00</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>6.162 / 2.355</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(2 天前)</span></span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">0700.HK</h3>
+        <p class="ticker-name">腾讯控股</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">HK$350.00</span>
+        <span class="ticker-pct negative">-2.56%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+2.46%</dd></div>
+      <div><dt>距一年最高</dt><dd>-45.2%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">36.7</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>376.99 / 399.24 / 454.98</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-16.220 / -15.189</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">BABA</h3>
+        <p class="ticker-name">阿里巴巴</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">$88.97</span>
+        <span class="ticker-pct positive">+1.07%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="positive">+3.41%</dd></div>
+      <div><dt>距一年最高</dt><dd>-50.9%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">41.2</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>93.57 / 101.54 / 118.60</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-4.698 / -4.920</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bull">短期动能转强 <span class="signal-age">(今天)</span></span><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article>
+    </div><div class="trading-group-content" data-group="fx">
+      <article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">USDCNY=X</h3>
+        <p class="ticker-name">美元 / 人民币</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">¥6.65</span>
+        <span class="ticker-pct negative">-0.17%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="negative">-0.18%</dd></div>
+      <div><dt>距一年最高</dt><dd>-5.9%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">33.7</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>6.67 / 6.68 / 6.77</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-0.006 / -0.005</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">短期动能转弱 <span class="signal-age">(今天)</span></span><span class="signal-pill tone-bear">接近一年最低</span><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">JPYCNY=X</h3>
+        <p class="ticker-name">日元 / 人民币</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">¥0.04</span>
+        <span class="ticker-pct negative">-0.40%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="negative">-0.74%</dd></div>
+      <div><dt>距一年最高</dt><dd>-9.2%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">36.6</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>0.04 / 0.04 / 0.04</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-0.000 / -0.000</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">短期动能转弱 <span class="signal-age">(今天)</span></span><span class="signal-pill tone-bear">接近一年最低</span><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article><article class="ticker-card">
+    <header class="ticker-head">
+      <div class="ticker-id">
+        <h3 class="ticker-symbol">SGDCNY=X</h3>
+        <p class="ticker-name">新加坡元 / 人民币</p>
+      </div>
+      <div class="ticker-price-block">
+        <span class="ticker-price">¥5.16</span>
+        <span class="ticker-pct negative">-0.09%</span>
+      </div>
+    </header>
+    <dl class="ticker-indicators">
+      <div><dt>近 5 日</dt><dd class="negative">-0.03%</dd></div>
+      <div><dt>距一年最高</dt><dd>-6.6%</dd></div>
+      <div><dt>强弱指标 RSI</dt><dd class="rsi-normal">35.7</dd></div>
+      <div><dt>趋势</dt><dd class="trend-bearish">偏弱</dd></div>
+      <div><dt>20 / 50 / 200 日均价</dt><dd>5.18 / 5.21 / 5.29</dd></div>
+      <div><dt>动量 MACD / 信号线</dt><dd>-0.016 / -0.015</dd></div>
+    </dl>
+    <div class="ticker-signals"><span class="signal-pill tone-bear">接近一年最低</span><span class="signal-pill tone-bear">跌破中长期均价，走势偏弱</span></div>
+    
+  </article>
+    </div></div>
+  </section>
+
+  <section class="trading-risk">
+    <span class="eyebrow">风险提示</span>
+    <p>以上内容基于公开行情数据的技术指标计算与文本摘要，不构成任何投资建议。过去走势不代表未来表现，市场风险自负。</p>
+  </section></section>
+  <section class="panel" data-panel="about" data-panel-label="关于本项目">
+    <div class="about">
+    <h2 class="about-title">前沿科技投资简报 Agent</h2>
+    <p class="about-lead">这是一套每天早上 8 点自动运行的资讯 Agent，从 44 个中外可靠信源抓取约 900 条资讯，用大模型逐条判断价值、剔除噪音、生成中文摘要，最后产出一份 5 分钟能读完的资讯早餐。</p>
+    <div class="about-links"><a class="about-link" href="https://wimlan-daniel.github.io/Tech-Investment-Daily-Brief/" target="_blank" rel="noopener noreferrer">
+      <span class="about-link-label">在线阅读（每日自动更新）</span>
+      <span class="about-link-url">https://wimlan-daniel.github.io/Tech-Investment-Daily-Brief/</span>
+      <span class="about-link-note">打开即当天简报，七个板块可切换</span>
+    </a><a class="about-link" href="https://github.com/Wimlan-Daniel/Tech-Investment-Daily-Brief" target="_blank" rel="noopener noreferrer">
+      <span class="about-link-label">源码与技术说明</span>
+      <span class="about-link-url">https://github.com/Wimlan-Daniel/Tech-Investment-Daily-Brief</span>
+      <span class="about-link-note">含完整实现与迭代记录</span>
+    </a></div>
+    <h3 class="about-h">项目初衷</h3>
+    <p class="about-p">做一级市场研究，信息源非常分散——融资事件在投中和 36 氪，技术进展在 arXiv 和官方博客，宏观环境在第一财经。每天挨个刷要一小时以上，噪音非常多。</p>
+    <p class="about-p">现有媒体也有每日简讯合集，但它们服务的是最大公约数读者：内容按编辑部的口味筛选，赛道划分不统一，原文出处也常常要点进两三层才能找到。我想要一个更符合自己关注点、更聚焦前沿科技和一级市场、每条都能快速溯源的信息看板，所以用 Claude Code 自己搭了一个。</p>
+    <h3 class="about-h">六个板块</h3>
+    <table class="about-table">
+  <thead><tr><th>板块</th><th>对应内容</th></tr></thead>
+  <tbody><tr><td>每日简报</td><td>跨板块精选当天最关键的 10 条</td></tr><tr><td>一级市场</td><td>融资事件、基金募集、并购退出、IPO、创投政策与行业数据</td></tr><tr><td>前沿技术</td><td>论文、模型能力突破、技术路线之争、开源动向</td></tr><tr><td>科技商业</td><td>产品发布、定价、客户落地、产能、供应链、公司战略</td></tr><tr><td>资本市场</td><td>上市公司与二级市场、宏观数据、利率汇率</td></tr><tr><td>全球商业</td><td>按《金融时报》头版标准筛选的重大商业事件</td></tr><tr><td>数据指标</td><td>A股/港股/美股指数、科技巨头股价异动及原因、汇率</td></tr></tbody>
+</table>
+    <p class="about-p">现成的资讯聚合平台对于板块分类的效果并不理想，往往一个信源固定归一个板块。所以我让 Agent 逐条判断，而不是按来源判断。每条内容单独交给大模型看它属于哪个板块，或者直接丢弃。实测每天从约 520 条里剔除 145 条噪音，保留 373 条分入五个内容板块（行情面板数据指标除外）。</p>
+    <h3 class="about-h">信息价值评分标准</h3>
+    <p class="about-p">每条内容打 1-10 分，评价标准是这件事改变了多少人的判断，改变能持续多久。9-10 分是改变行业格局（一年几次），7-8 分是改变一条赛道的判断，5-6 分是赛道内实质进展。</p>
+    <ol class="about-list"><li><strong>传闻减 1 分</strong>——“据悉”“洽谈中”的事，官方确认前打折</li><li><strong>判重看昨日简报</strong>——昨天报过的事今天不再选，除非有新进展（传闻变官宣、金额敲定）</li><li><strong>分数跨天可比</strong>——衡量的是事件本身的量级，不是当天这批里的排名</li></ol>
+    <p class="about-p">此外，重要的资讯会精选放在第一栏的每日简报，每天扫一眼头条分数就知道当天量级：出现 9 分说明有大事，头条只有 6 分说明可以快速翻过。</p>
+    <h3 class="about-h">信源工程是工作量最大的部分</h3>
+    <p class="about-p">中文网站的订阅接口大面积失效：36 氪、投中、清科、i黑马、融中财经、第一财经的官方 RSS 全部下线。在实测了 100 多个地址后，我让 Claude Code 为 7 个关键信源写了抓取器直接解析网页。其中投中已成为一级市场板块的第一来源，清科的免费报告标题本身就是数据（如《本周投资、退出、并购事件共 265 起，涉及金额 1974.62 亿元》）。</p>
+    <p class="about-p">另一个难点在于，微信公众号生态封闭，里面的文章无法自动获取，试了很多方案都实测失败，最后我用内容同步的网站替代；一级市场明细数据是付费库，用清科的总量周报做近似。</p>
+    <h3 class="about-h">技术实现</h3>
+    <p class="about-p">TypeScript + Node.js，基于开源项目 DailyBrief（MIT 协议）二次开发。上游是面向硅谷科技爱好者的通用日报工具，我保留了它的调度框架和网页渲染层，重写了内容组织逻辑、信源体系和全部提示词，并新增了分类层和简报页。</p>
+    <table class="about-table">
+  <thead><tr><th>项</th><th>说明</th></tr></thead>
+  <tbody><tr><td>模型</td><td>Claude Sonnet 负责分类与摘要，每日简报单独用 Opus——全流程唯一需要判断力而非执行力的环节。通过本地 Claude Code 命令行调用，复用订阅额度，无额外 API 支出</td></tr><tr><td>调度</td><td>macOS launchd 定时任务，每天 08:00 无人值守执行，跑完自动用浏览器打开</td></tr><tr><td>产出</td><td>单文件 HTML，约 150KB，样式与交互全部内嵌，可直接转发或离线打开</td></tr><tr><td>性能</td><td>单轮 20 分钟。抓取 42 个源和 9 个 AI 任务都做了并发控制，分别是 8 路和 2 路——大模型调用超过 2 路会触发限流，实测出来的上限</td></tr><tr><td>可维护性</td><td>板块名称、顺序、条数、分类标准全部收敛到一个配置文件，改一处全局生效</td></tr></tbody>
+</table>
+    <h3 class="about-h">迭代</h3>
+    <p class="about-p">使用中持续优化，比如重要度评分从与板块绑定改为独立标准、增加中文源和自建抓取器。经过 20 个版本的迭代，目前已能稳定无人值守运行，每天让我的资讯获取更为全面、精确、高效。</p>
+    <p class="about-note">本页为项目说明，非当日资讯内容。</p>
+  </div>
+  </section>
+
+  <footer>
+    内容均来自原媒体，本站仅作摘要整理与回链。
+  </footer>
+</main>
+<script>
+  // 支持用网址片段直接打开指定标签页，例如 …/#china-vc
+  // 两个用处：把某个板块单独分享给别人；截图工具能定位到指定页面。
+  function activateTab(target) {
+    if (!target) return false;
+    var btn = document.querySelector('.tabs > .tab[data-tab="' + target + '"]');
+    if (!btn) return false;
+    document.querySelectorAll('.tabs > .tab').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    document.querySelectorAll('.panel').forEach(function (p) {
+      p.classList.toggle('active', p.dataset.panel === target);
+    });
+    return true;
+  }
+  activateTab(location.hash.replace(/^#/, ''));
+  window.addEventListener('hashchange', function () {
+    activateTab(location.hash.replace(/^#/, ''));
+  });
+
+  document.querySelectorAll('.tabs > .tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.dataset.tab;
+      if (history.replaceState) history.replaceState(null, '', '#' + target);
+      document.querySelectorAll('.tabs > .tab').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      document.querySelectorAll('.panel').forEach(function (p) {
+        p.classList.toggle('active', p.dataset.panel === target);
+      });
+    });
+  });
+  // Scope sub-tab / source-tab toggles to the parent .panel so two L1 panels
+  // can share the same data-cat (e.g. tech main + community both data-cat=tech)
+  // without stomping on each other's active state.
+  document.querySelectorAll('.sub-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var panel = btn.closest('.panel');
+      if (!panel) return;
+      var sub = btn.dataset.sub;
+      panel.querySelectorAll('.sub-tab').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      panel.querySelectorAll('.sub-content').forEach(function (p) {
+        p.classList.toggle('active', p.dataset.subContent === sub);
+      });
+    });
+  });
+  document.querySelectorAll('.source-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var subContent = btn.closest('.sub-content');
+      if (!subContent) return;
+      var src = btn.dataset.source;
+      subContent.querySelectorAll('.source-tab').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      subContent.querySelectorAll('.source-content').forEach(function (p) {
+        p.classList.toggle('active', p.dataset.sourceContent === src);
+      });
+    });
+  });
+  // Trading panel: asset-group sub-tabs (US/crypto/china/commodity)
+  document.querySelectorAll('.trading-group-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var grp = btn.dataset.group;
+      document.querySelectorAll('.trading-group-tab').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      document.querySelectorAll('.trading-group-content').forEach(function (p) {
+        p.classList.toggle('active', p.dataset.group === grp);
+      });
+    });
+  });
+</script>
+</body>
+</html>
