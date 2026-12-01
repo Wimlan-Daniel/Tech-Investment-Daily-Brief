@@ -60,6 +60,9 @@ const logFile = path.join(logDir, `daily-${today}.log`);
 // 计数**跨天累计**，只有成功才清零：11/19 的失败和 11/20 的失败是同一
 // 件事，按天重置会让每天的第 1 次失败都不触发。
 const NOTIFY_STATE = path.join(logDir, "notify-state.json");
+const RUN_OUTPUT_KEEP = 8192;
+/** 本轮 npm run daily 的输出尾部，diagnose() 据此判断失败类型 */
+let runOutput = "";
 const NOTIFY_AFTER_FAILURES = 2;
 const NOTIFY_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 
@@ -107,14 +110,20 @@ function notify(title, message) {
   }
 }
 
-/** 从日志尾部认出失败类型，好把处理办法直接写进通知里 */
+/**
+ * 认出失败类型，好把处理办法直接写进通知里。
+ *
+ * 只看**本轮**的输出，不读日志文件。
+ *
+ * 2026-11-30 踩过：原本读的是当天日志文件的末尾 6000 字符，而那个文件
+ * 是整天追加的。那天上午十几次认证失败的记录都还躺在里面，下午登录修好
+ * 之后、真实原因是大模型超时的那一轮，尾部同时命中 auth 和 timeout 两组
+ * 关键词，auth 判断在前就赢了——通知让人去重新登录，而登录根本没问题。
+ *
+ * 本轮输出在 runOutput 里按 8KB 滚动保留，天然不会混进上一轮的内容。
+ */
 function diagnose() {
-  let tail = "";
-  try {
-    tail = fs.readFileSync(logFile, "utf8").slice(-6000);
-  } catch {
-    /* 读不到就按未知处理 */
-  }
+  const tail = runOutput;
   if (/OAuth session expired|未登录或登录已过期|Failed to authenticate/.test(tail)) {
     return { kind: "auth", hint: "Claude 登录过期，在终端执行 claude auth login" };
   }
@@ -200,6 +209,16 @@ const child = spawn("caffeinate", ["-imsu", "npm", "run", "daily"], {
 const logStream = fs.createWriteStream(logFile, { flags: "a" });
 child.stdout.pipe(logStream);
 child.stderr.pipe(logStream);
+
+// 本轮输出的滚动缓冲，供 diagnose() 判断失败类型。
+// 只留末尾 8KB：失败原因总在最后，而整轮输出有几百 KB，全留没必要。
+// 与上面的 pipe 并存——同一个流可以既被 pipe 又被监听。
+child.stdout.on("data", (b) => {
+  runOutput = (runOutput + b.toString("utf8")).slice(-RUN_OUTPUT_KEEP);
+});
+child.stderr.on("data", (b) => {
+  runOutput = (runOutput + b.toString("utf8")).slice(-RUN_OUTPUT_KEEP);
+});
 
 child.on("close", (code) => {
   if (code === 0) {
