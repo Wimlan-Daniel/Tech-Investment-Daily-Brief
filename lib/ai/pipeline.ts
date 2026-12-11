@@ -70,12 +70,32 @@ export interface ArticleInput extends RawArticle {
  * 配合 selectRoundRobin 改按分量排序，这里再放宽一档，让候选池不至于窄到
  * 一个源只能进一条。代价是简报那一次调用的输入多约 20%，只此一次调用。
  */
+/**
+ * 2026-12-11 从 30/30/35/20/20（共 135 条）压到 22/20/22/14/14（共 92 条）。
+ *
+ * 起因：简报这一次调用连续四天（11/30、12/01、12/07、12/11）在 480 秒超时上
+ * 挂掉、零输出，整轮前面的抓取分类摘要全部白做。
+ *
+ * 翻了 11/25 以来 1695 次调用的记录，按输入规模分档：
+ *     <5k 字符   成功率 56%
+ *    5-20k 字符  成功率 79%
+ *   20-60k 字符  成功率 52%   ← 简报在这档（约 52k）
+ * 最大的那档成功率垫底，55 次超时。
+ *
+ * 更关键的一条：这档里**成功的调用中位 6 秒、P90 只有 25 秒**。所以 480 秒
+ * 还没回来的不是「慢」，是卡死了——把超时调大没有意义，只会多浪费时间。
+ * 真正该做的是别让这次调用这么大。
+ *
+ * 配合下面摘录从 220 字缩到 150 字，输入从约 52k 降到 30k 出头，落进成功率
+ * 更高的区间。候选变少不等于质量下降：selectRoundRobin 已经按 classify 给的
+ * triageWeight 排序，留下的是每个源里分量最重的那些。
+ */
 const PER_CATEGORY_LIMIT: Record<Category, number> = {
-  "china-vc": 30,
-  "frontier-tech": 30,
-  "tech-business": 35,
-  "capital-markets": 20,
-  "global-business": 20,
+  "china-vc": 22,
+  "frontier-tech": 20,
+  "tech-business": 22,
+  "capital-markets": 14,
+  "global-business": 14,
 };
 
 const MAX_AGE_DAYS = 14;
@@ -211,7 +231,9 @@ async function callOnce(
     // 简报是全流程最大的一次调用（400+ 条候选 + 昨日清单），实测常规耗时
     // 120-300 秒。默认 180 秒超时线其实一直是靠外层 retry 才撑过去的，
     // 这里直接放宽，别再赌重试。
-    timeoutMs: 480_000,
+    // 180 秒而非 480：实测这个规模的调用成功时中位 6 秒、P90 25 秒，
+    // 跑过 180 秒的基本不会再回来。早点放弃、多试几次，比干等有用。
+    timeoutMs: 180_000,
     // 全流程唯一需要判断力而非执行力的环节，单独用更强的模型。
     // 环境变量 DIGEST_MODEL 可覆盖；设为 sonnet 即退回全 Sonnet。
     model: process.env.DIGEST_MODEL?.trim() || "opus",
@@ -289,7 +311,9 @@ export async function generateDailyReport(
     source: a.source,
     category: a.category,
     tier: sourceTier(a.sourceId),
-    excerpt: (a.summary ?? a.excerpt ?? "").slice(0, 220),
+    // 150 而非 220：简报只需要够判断"这条值不值得上榜、大意是什么"，
+    // 不需要完整摘要。见 PER_CATEGORY_LIMIT 上方关于输入规模与成功率的说明。
+    excerpt: (a.summary ?? a.excerpt ?? "").slice(0, 150),
     published: a.publishedAt?.toISOString() ?? "",
   }));
   const userPayloadJson = JSON.stringify(userPayload);
@@ -303,19 +327,29 @@ export async function generateDailyReport(
         "\n"
       : "";
 
-  let report: DailyReport;
-  try {
-    report = await callOnce(userPayloadJson, prevBlock);
-  } catch (firstErr) {
-    // One retry — claude CLI occasionally wraps in narration on the first
-    // pass but obeys when the same prompt is repeated.
-    console.warn(
-      `[pipeline] first claude CLI call failed, retrying: ${
-        firstErr instanceof Error ? firstErr.message : String(firstErr)
-      }`,
-    );
-    report = await callOnce(userPayloadJson, prevBlock);
+  // 最多试 4 次。原本只试 2 次、每次等 480 秒，一轮失败要烧掉 16 分钟却只有
+  // 两次机会；现在 180 秒超时试 4 次，最坏 12 分钟、机会翻倍。
+  // 失败多半是卡死而非内容问题（claude CLI 偶尔会在首次调用裹一层叙述，重发
+  // 同样的提示词就正常），所以重发原样的 prompt 即可，不需要改写。
+  const MAX_ATTEMPTS = 4;
+  let report: DailyReport | undefined;
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      report = await callOnce(userPayloadJson, prevBlock);
+      if (attempt > 1) {
+        console.log(`[pipeline] 简报第 ${attempt} 次尝试成功`);
+      }
+      break;
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(
+        `[pipeline] 简报第 ${attempt}/${MAX_ATTEMPTS} 次失败：${msg.slice(0, 120)}`,
+      );
+    }
   }
+  if (!report) throw lastErr;
 
   // Max subscription has no per-call token meter — we expose 0 for schema
   // compatibility; consumers should treat 0 as "metric not available".
