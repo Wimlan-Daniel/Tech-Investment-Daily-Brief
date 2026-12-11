@@ -348,18 +348,27 @@ async function runTrading(
     tickers,
     cryptoFearGreed: cryptoFearGreed ?? undefined,
     cryptoGlobal: cryptoGlobal ?? undefined,
-    // 技术指标回答不了"为什么涨/跌"。把当天分到科技商业与资本市场的新闻
-    // 一并送过去，模型才有可能把英伟达这类标的的涨跌和具体事件对上。
+    // 技术指标回答不了"为什么涨/跌"。把当天的相关新闻一并送过去，模型才有
+    // 可能把个股的涨跌和具体事件对上。
+    //
+    // 2026-12-11 放宽：原先只取科技商业 + 资本市场两个板块的 60 条。盯盘表
+    // 从 9 只个股扩到 20 只（且 A 股占了大半）之后，这个口子明显不够——
+    // 12/10 实测 9 只里只归因出 2 只。A 股公司的消息大量落在一级市场板块
+    // （融资、产能、订单），全球商业板块则承载出口管制这类直接影响股价的事。
+    // 改成四个板块、150 条。
     newsHeadlines: articles
       .filter(
         (a) =>
-          a.category === "tech-business" || a.category === "capital-markets",
+          a.category === "tech-business" ||
+          a.category === "capital-markets" ||
+          a.category === "china-vc" ||
+          a.category === "global-business",
       )
       .sort(
         (a, b) =>
           (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0),
       )
-      .slice(0, 60)
+      .slice(0, 150)
       .map((a) => ({
         title: a.title,
         summary: (a.summary ?? a.excerpt ?? "").slice(0, 120) || undefined,

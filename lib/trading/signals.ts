@@ -6,7 +6,7 @@ import {
   rsi as rsiFn,
   sma,
 } from "./indicators";
-import type { TickerRawData } from "./yahoo";
+import type { OHLC, TickerRawData } from "./yahoo";
 import { getDisplayName, type TickerDef } from "./watchlist";
 import { REPORT_LOCALE } from "../sources/registry";
 
@@ -49,6 +49,15 @@ export interface TickerAnalysis {
   trend: "bullish" | "bearish" | "neutral";
   rsiState: "overbought" | "oversold" | "normal";
   signals: Signal[];
+  /** 指数报点、个股报货币，渲染层据此决定加不加 ¥/$/HK$ */
+  kind: "index" | "stock" | "fx";
+  /** 跟踪 ETF 代替指数本体时的说明，原样透传到页面 */
+  note?: string;
+  /**
+   * 近 3 个月日线，供页面画 K 线图。只有 TickerDef.chart 为真时才带上——
+   * 全量标的都存一份会让边车 JSON 大出一截，而个股按用户要求不配图。
+   */
+  chartCandles?: OHLC[];
 }
 
 /**
@@ -67,6 +76,9 @@ const SIGNAL_LABELS: Record<SignalType, string> = {
   "above-sma50-sma200": "站在中长期均价上方，走势偏强",
   "below-sma50-sma200": "跌破中长期均价，走势偏弱",
 };
+
+/** K 线图取多少根日线。62 个交易日约等于 3 个自然月 */
+const CHART_BARS = 62;
 
 export function analyzeTicker(
   def: TickerDef,
@@ -211,5 +223,9 @@ export function analyzeTicker(
     trend,
     rsiState,
     signals,
+    kind: def.kind,
+    ...(def.note ? { note: def.note } : {}),
+    // 约 3 个月的交易日。多取无用，少了画不出形态。
+    ...(def.chart ? { chartCandles: raw.candles.slice(-CHART_BARS) } : {}),
   };
 }

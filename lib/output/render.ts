@@ -17,6 +17,7 @@ import { getReportTz } from "../utils";
 import type { Category, SourceDef } from "../sources/types";
 import { V2EX_OFF_TOPIC_RE } from "../sources/v2ex";
 import type { TickerAnalysis } from "../trading/signals";
+import type { OHLC } from "../trading/yahoo";
 import {
   getAssetGroupLabels,
   ASSET_GROUP_ORDER,
@@ -1309,6 +1310,36 @@ export function renderHtml(
     margin: 0.6rem 0 0;
   }
   .ticker-driver-label { font-weight: 650; margin-right: 0.4rem; color: var(--accent); }
+  /* ── 近 3 个月 K 线（内联 SVG，见 renderCandlestick）────────────── */
+  .k-chart { margin: 0.55rem 0 0; }
+  .k-chart svg {
+    display: block;
+    width: 100%;
+    height: 120px;
+    background: var(--card);
+    border-radius: 5px;
+  }
+  /* 涨红跌绿——中国习惯，读者在国内看盘，不用欧美配色 */
+  .k-chart .k-up { fill: #d6342c; stroke: #d6342c; }
+  .k-chart .k-down { fill: #17913c; stroke: #17913c; }
+  .k-caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .k-caption .pos { color: #d6342c; }
+  .k-caption .neg { color: #17913c; }
+  .k-caption .k-range { margin-left: auto; }
+  .ticker-unit { font-size: 0.72em; margin-left: 0.12em; color: var(--muted); font-weight: 500; }
+  .ticker-note {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin: 0.35rem 0 0;
+  }
   .tier-lang { background: #ede9fe; color: #5b21b6; }
   .tier-first { background: #dcfce7; color: #166534; }
   .tier-media { background: var(--card); color: var(--muted); }
@@ -1886,7 +1917,27 @@ function renderTickerCard(t: TickerAnalysis, driver?: string): string {
       return `<span class="signal-pill tone-${tone}">${escapeHtml(s.label)}${ageSuffix}</span>`;
     })
     .join("");
-  const currencyPrefix = t.currency === "USD" ? "$" : t.currency === "HKD" ? "HK$" : t.currency === "CNY" ? "¥" : "";
+  // 指数报的是点位，不是钱。2026-12-11 之前这里对所有标的一律加货币符号，
+  // 页面上于是出现「¥3633.18（上证指数）」「$24063.38（纳斯达克）」——
+  // 用户指出来的 bug。只有个股才带货币符号，指数后缀「点」。
+  const isIndex = t.kind === "index";
+  const currencyPrefix =
+    isIndex || t.kind === "fx"
+      ? ""
+      : t.currency === "USD"
+        ? "$"
+        : t.currency === "HKD"
+          ? "HK$"
+          : t.currency === "CNY"
+            ? "¥"
+            : "";
+  const priceSuffix = isIndex ? '<span class="ticker-unit">点</span>' : "";
+  const noteLine = t.note
+    ? `<p class="ticker-note">${escapeHtml(t.note)}</p>`
+    : "";
+  const chart = t.chartCandles?.length
+    ? renderCandlestick(t.chartCandles)
+    : "";
   return `<article class="ticker-card">
     <header class="ticker-head">
       <div class="ticker-id">
@@ -1894,7 +1945,7 @@ function renderTickerCard(t: TickerAnalysis, driver?: string): string {
         <p class="ticker-name">${escapeHtml(t.displayName)}</p>
       </div>
       <div class="ticker-price-block">
-        <span class="ticker-price">${currencyPrefix}${fmtNum(t.currentPrice)}</span>
+        <span class="ticker-price">${currencyPrefix}${fmtNum(t.currentPrice)}${priceSuffix}</span>
         <span class="ticker-pct ${priceCls}">${fmtPct(t.pct1Day)}</span>
       </div>
     </header>
@@ -1906,9 +1957,77 @@ function renderTickerCard(t: TickerAnalysis, driver?: string): string {
       <div><dt>20 / 50 / 200 日均价</dt><dd>${fmtNum(t.sma20)} / ${fmtNum(t.sma50)} / ${fmtNum(t.sma200)}</dd></div>
       <div><dt>${STR.tickerMacd}</dt><dd>${fmtNum(t.macd, 3)} / ${fmtNum(t.macdSignal, 3)}</dd></div>
     </dl>
+    ${chart}
+    ${noteLine}
     ${signals ? `<div class="ticker-signals">${signals}</div>` : ""}
     ${driver ? `<p class="ticker-driver"><span class="ticker-driver-label">${STR.tickerDriver}</span>${escapeHtml(driver)}</p>` : ""}
   </article>`;
+}
+
+/**
+ * 近 3 个月日线蜡烛图，内联 SVG。
+ *
+ * 为什么手写 SVG 而不是引图表库：整个项目的产出是单文件 HTML，样式和交互
+ * 全部内嵌，可以直接转发或离线打开（见 README「产出」一节）。引 ECharts 之类
+ * 要么打破这一点，要么把几百 KB 的库塞进每天的页面里。
+ *
+ * 画法是最朴素的蜡烛：上下影线一条竖线，实体一个矩形。涨红跌绿按中国习惯
+ * （不是欧美的涨绿跌红）——读者在国内看盘。
+ *
+ * viewBox 固定、宽度 100%，所以在手机上也能自适应缩放，不需要额外的响应式处理。
+ */
+function renderCandlestick(candles: OHLC[]): string {
+  if (candles.length < 2) return "";
+  const W = 560;
+  const H = 120;
+  const PAD_T = 6;
+  const PAD_B = 14;
+  const plotH = H - PAD_T - PAD_B;
+
+  const highs = candles.map((c) => c.high);
+  const lows = candles.map((c) => c.low);
+  const hi = Math.max(...highs);
+  const lo = Math.min(...lows);
+  const span = hi - lo || 1;
+  const y = (v: number) => PAD_T + ((hi - v) / span) * plotH;
+
+  const slot = W / candles.length;
+  const bodyW = Math.max(slot * 0.62, 1);
+
+  const bars = candles
+    .map((c, i) => {
+      const cx = slot * (i + 0.5);
+      const up = c.close >= c.open;
+      // 中国习惯：涨红跌绿
+      const cls = up ? "k-up" : "k-down";
+      const yO = y(c.open);
+      const yC = y(c.close);
+      const top = Math.min(yO, yC);
+      // 平盘时实体高度会是 0，撑成 1px 否则这根蜡烛会整个消失
+      const h = Math.max(Math.abs(yC - yO), 1);
+      return (
+        `<line class="${cls}" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${y(c.high).toFixed(1)}" y2="${y(c.low).toFixed(1)}" stroke-width="1"/>` +
+        `<rect class="${cls}" x="${(cx - bodyW / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${h.toFixed(1)}"/>`
+      );
+    })
+    .join("");
+
+  const first = candles[0];
+  const lastC = candles[candles.length - 1];
+  const pct = ((lastC.close - first.close) / first.close) * 100;
+  const d = (c: OHLC) =>
+    `${c.date.getMonth() + 1}/${c.date.getDate()}`;
+
+  return `<figure class="k-chart">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="近三个月日线">
+      ${bars}
+    </svg>
+    <figcaption class="k-caption">
+      <span>${d(first)} → ${d(lastC)}</span>
+      <span class="${pct >= 0 ? "pos" : "neg"}">区间 ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%</span>
+      <span class="k-range">最高 ${fmtNum(hi)} · 最低 ${fmtNum(lo)}</span>
+    </figcaption>
+  </figure>`;
 }
 
 function fearGreedTone(value: number): "fear-extreme" | "fear" | "neutral" | "greed" | "greed-extreme" {
@@ -1966,13 +2085,15 @@ function renderTradingPanel(trading: TradingSection): string {
   const driverBySymbol = new Map(
     (trading.drivers ?? []).map((d) => [d.symbol, d.reason]),
   );
-  const groupCounts: Record<AssetGroup, number> = {
-    "cn-market": 0,
-    "us-market": 0,
-    "tech-giants": 0,
-    fx: 0,
-  };
-  for (const t of tickers) groupCounts[t.group as AssetGroup] = (groupCounts[t.group as AssetGroup] ?? 0) + 1;
+  // 从 ASSET_GROUP_ORDER 初始化而不是手写字面量——分组定义在 watchlist.ts，
+  // 这里再抄一份的话每次增删分组都要记得同步改两处，2026-12-11 就漏过一次。
+  const groupCounts = Object.fromEntries(
+    ASSET_GROUP_ORDER.map((g) => [g, 0]),
+  ) as Record<AssetGroup, number>;
+  for (const t of tickers) {
+    const g = t.group as AssetGroup;
+    groupCounts[g] = (groupCounts[g] ?? 0) + 1;
+  }
 
   const groupTabs = ASSET_GROUP_ORDER.map(
     (g, i) =>
