@@ -10,7 +10,7 @@ import { fetchTickerData } from "./tencent";
  * group by AssetGroup without further sorting.
  */
 /** 两次请求之间的间隔，毫秒 */
-const REQUEST_GAP_MS = 350;
+const REQUEST_GAP_MS = 900;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -18,9 +18,14 @@ export async function analyzeWatchlist(): Promise<TickerAnalysis[]> {
   // 串行 + 间隔，不再 Promise.all 并发打。
   //
   // 2026-12-11 实测：几秒内向腾讯行情接口打 35 个请求会被 WAF 拦下，返回
-  // 一段跳转 HTML 而不是 JSON，而且封禁持续数十分钟。盯盘表现在有 36 个
-  // 标的，并发打必中。350ms 的间隔让整轮摊到约 13 秒——相对整轮 20 分钟
-  // 可以忽略，换来的是不被封。
+  // 一段跳转 HTML 而不是 JSON，封禁持续数十分钟。盯盘表有 36 个标的，
+  // 并发打必中。
+  //
+  // 2026-12-14 把间隔从 350ms 调到 900ms。那天整轮跑完（36 个请求、约 13 秒）
+  // 本身没被拦，但跑完两三分钟后我另外打了 4 个请求就触发了封禁——说明限流
+  // 窗口比单轮耗时长得多，36 个请求已经贴着上限吃掉了大部分预算。只要当天
+  // 还有任何额外操作（手动重跑、regen-trading、调试），就会把行情数据打掉。
+  // 900ms 让整轮摊到约 32 秒，相对整轮 20 多分钟仍然可以忽略。
   const out: TickerAnalysis[] = [];
   let failed = 0;
   for (const def of WATCHLIST) {
