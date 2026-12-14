@@ -161,8 +161,10 @@ export async function generateTradingCommentary(
     currentPrice: round(a.currentPrice),
     pct1Day: round(a.pct1Day, 2),
     pct5Day: round(a.pct5Day, 2),
-    pct52WeekHigh: round(a.pct52WeekHigh, 2),
-    pct52WeekLow: round(a.pct52WeekLow, 2),
+    // 不足一年时是 null，必须原样传给模型。过去这里用 round() 会把 null
+    // 压成 0，模型看到"距 52 周高点 0%"会当成刚创新高来归因。
+    pct52WeekHigh: roundNullable(a.pct52WeekHigh, 2),
+    pct52WeekLow: roundNullable(a.pct52WeekLow, 2),
     sma20: roundNullable(a.sma20),
     sma50: roundNullable(a.sma50),
     sma200: roundNullable(a.sma200),

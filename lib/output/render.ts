@@ -1985,6 +1985,12 @@ function fmtPct(n: number, dp = 2): string {
   return `${sign}${n.toFixed(dp)}%`;
 }
 
+/** 允许缺值的百分比。52 周高低点在日线不足一年时是 null，见 signals.ts */
+function fmtPctOrDash(n: number | null | undefined, dp = 2): string {
+  if (n == null || !Number.isFinite(n)) return "—";
+  return fmtPct(n, dp);
+}
+
 function renderPickCard(p: WatchlistPick): string {
   const cls = stanceClass(p.stance);
   const symbol = escapeHtml(p.symbol);
@@ -2051,7 +2057,7 @@ function renderTickerCard(t: TickerAnalysis, driver?: string): string {
     </header>
     <dl class="ticker-indicators">
       <div><dt>${STR.ticker5d}</dt><dd class="${pct5Cls}">${fmtPct(t.pct5Day)}</dd></div>
-      <div><dt>${STR.tickerVs52wHigh}</dt><dd>${fmtPct(t.pct52WeekHigh, 1)}</dd></div>
+      <div><dt>${STR.tickerVs52wHigh}</dt><dd>${fmtPctOrDash(t.pct52WeekHigh, 1)}</dd></div>
       <div><dt>强弱指标 RSI</dt><dd class="rsi-${t.rsiState}">${fmtNum(t.rsi14, 1)}</dd></div>
       <div><dt>${STR.tickerTrend}</dt><dd class="trend-${trendCls}">${TREND_LABEL[t.trend]}</dd></div>
       <div><dt>20 / 50 / 200 日均价</dt><dd>${fmtNum(t.sma20)} / ${fmtNum(t.sma50)} / ${fmtNum(t.sma200)}</dd></div>

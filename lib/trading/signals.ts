@@ -37,8 +37,13 @@ export interface TickerAnalysis {
   currentPrice: number;
   pct1Day: number;
   pct5Day: number;
-  pct52WeekHigh: number; // negative = below high, e.g. -2.3 means 2.3% below 52w high
-  pct52WeekLow: number; // positive = above low
+  /**
+   * 距 52 周高点的百分比，负数表示在高点下方（-2.3 = 低于高点 2.3%）。
+   * 日线不足一年时为 null——此时算出来的根本不是"52 周"，见下方 MIN_52W_BARS。
+   */
+  pct52WeekHigh: number | null;
+  /** 距 52 周低点的百分比，正数表示在低点上方。不足一年时为 null */
+  pct52WeekLow: number | null;
   sma20: number | null;
   sma50: number | null;
   sma200: number | null;
@@ -85,6 +90,9 @@ const SIGNAL_LABELS: Record<SignalType, string> = {
 /** K 线图取多少根日线。62 个交易日约等于 3 个自然月 */
 const CHART_BARS = 62;
 
+/** 要有这么多根日线，"52 周高低点"才名副其实（一年约 250 个交易日，留点余量） */
+const MIN_52W_BARS = 200;
+
 export function analyzeTicker(
   def: TickerDef,
   raw: TickerRawData,
@@ -97,12 +105,18 @@ export function analyzeTicker(
   const prev5 = closes[n - 6];
   const pct1Day = prev1 ? ((currentPrice - prev1) / prev1) * 100 : 0;
   const pct5Day = prev5 ? ((currentPrice - prev5) / prev5) * 100 : 0;
-  const pct52WeekHigh = raw.fiftyTwoWeekHigh
-    ? ((currentPrice - raw.fiftyTwoWeekHigh) / raw.fiftyTwoWeekHigh) * 100
-    : 0;
-  const pct52WeekLow = raw.fiftyTwoWeekLow
-    ? ((currentPrice - raw.fiftyTwoWeekLow) / raw.fiftyTwoWeekLow) * 100
-    : 0;
+  // 条数不够一年就不叫"52 周"。两种情况会不够：数据源本来就缺历史，
+  // 以及 runner.ts 的 dropPreSplitBars 砍掉了拆股前的日线（usSOXX.OQ 实测只
+  // 剩 26 根）。拿 26 天的高点标成"52 周高点"是在编数字，宁可显示「—」。
+  const hasYear = n >= MIN_52W_BARS;
+  const pct52WeekHigh =
+    hasYear && raw.fiftyTwoWeekHigh > 0
+      ? ((currentPrice - raw.fiftyTwoWeekHigh) / raw.fiftyTwoWeekHigh) * 100
+      : null;
+  const pct52WeekLow =
+    hasYear && raw.fiftyTwoWeekLow > 0
+      ? ((currentPrice - raw.fiftyTwoWeekLow) / raw.fiftyTwoWeekLow) * 100
+      : null;
 
   const sma20arr = sma(closes, 20);
   const sma50arr = sma(closes, 50);
@@ -182,12 +196,15 @@ export function analyzeTicker(
   }
 
   // 52-week extremes
-  if (pct52WeekHigh >= -3) {
+  //
+  // 这里过去直接判 pct52WeekHigh >= -3。缺数据时上面会算出 0，0 >= -3 成立，
+  // 于是页面挂一个凭空来的「接近 52 周高点」徽章。改成 null 后必须显式跳过。
+  if (pct52WeekHigh !== null && pct52WeekHigh >= -3) {
     signals.push({
       type: "near-52w-high",
       label: SIGNAL_LABELS["near-52w-high"],
     });
-  } else if (pct52WeekLow <= 3) {
+  } else if (pct52WeekLow !== null && pct52WeekLow <= 3) {
     signals.push({
       type: "near-52w-low",
       label: SIGNAL_LABELS["near-52w-low"],
