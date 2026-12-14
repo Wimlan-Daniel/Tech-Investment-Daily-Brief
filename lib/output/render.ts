@@ -1311,14 +1311,50 @@ export function renderHtml(
   }
   .ticker-driver-label { font-weight: 650; margin-right: 0.4rem; color: var(--accent); }
   /* ── 近 3 个月 K 线（内联 SVG，见 renderCandlestick）────────────── */
-  .k-chart { margin: 0.55rem 0 0; }
+  .k-chart { margin: 0.55rem 0 0; position: relative; }
   .k-chart svg {
     display: block;
     width: 100%;
-    height: 120px;
+    height: 150px;
     background: var(--card);
     border-radius: 5px;
+    cursor: crosshair;
   }
+  /* 网格线与刻度文字：存在感要低，不能抢蜡烛 */
+  .k-chart .k-grid { stroke: var(--rule); stroke-width: 0.5; opacity: 0.55; }
+  .k-chart .k-axis {
+    fill: var(--muted);
+    font-size: 9px;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .k-chart .k-cross { stroke: var(--fg-soft); stroke-width: 0.7; stroke-dasharray: 3 2; }
+  /* 悬停数据条。绝对定位贴在图上沿，脚本控制左右位置 */
+  .k-tip {
+    position: absolute;
+    top: 2px;
+    display: flex;
+    gap: 0.5rem;
+    /* 绝对定位元素的宽度会被容器右边界挤扁，靠右悬停时整条会折成竖排
+       （translateX 只是视觉位移，不改变布局宽度）。max-content 让它
+       始终按内容撑开，左右位置都是同一条横排。 */
+    width: max-content;
+    max-width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.68rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .k-tip b { color: var(--fg); font-weight: 650; }
+  .k-tip .pos { color: #d6342c; }
+  .k-tip .neg { color: #17913c; }
   /* 涨红跌绿——中国习惯，读者在国内看盘，不用欧美配色 */
   .k-chart .k-up { fill: #d6342c; stroke: #d6342c; }
   .k-chart .k-down { fill: #17913c; stroke: #17913c; }
@@ -1765,6 +1801,70 @@ export function renderHtml(
   </footer>
 </main>
 <script>
+  // ── K 线悬停 ────────────────────────────────────────────────────
+  // 鼠标移到图上时显示十字线和当日数据，类似行情终端但只保留必要字段。
+  // 为什么要这个：原先的图只能看个大致走势，看不出具体某天是什么价位。
+  //
+  // 事件挂在 figure 上而不是每根蜡烛上——62 根 × 13 张图 = 800 多个元素，
+  // 逐个挂监听既慢又占内存。这里按鼠标横坐标反算出是第几根。
+  // 移动端没有 hover，改用 touch 事件，效果一样。
+  document.querySelectorAll('.k-chart').forEach(function (fig) {
+    var raw = fig.getAttribute('data-k');
+    if (!raw) return;
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { return; }
+    var svg = fig.querySelector('svg');
+    var tip = fig.querySelector('.k-tip');
+    var cross = fig.querySelector('.k-cross');
+    var plotW = parseFloat(fig.getAttribute('data-plotw'));
+    var slot = parseFloat(fig.getAttribute('data-slot'));
+    if (!svg || !tip || !cross) return;
+
+    function show(clientX) {
+      var box = svg.getBoundingClientRect();
+      // 图是按 viewBox 等比拉伸的，先把屏幕坐标换算回 viewBox 坐标
+      var vx = ((clientX - box.left) / box.width) * 620;
+      var i = Math.floor(vx / slot);
+      if (i < 0) i = 0;
+      if (i >= data.length) i = data.length - 1;
+      var d = data[i];
+      var cx = slot * (i + 0.5);
+      if (cx > plotW) return;
+      cross.setAttribute('x1', cx);
+      cross.setAttribute('x2', cx);
+      cross.style.display = '';
+      var chg = d.o ? ((d.c - d.o) / d.o) * 100 : 0;
+      var cls = chg >= 0 ? 'pos' : 'neg';
+      tip.innerHTML =
+        '<b>' + d.d + '</b>' +
+        '<span>开 ' + d.o + '</span>' +
+        '<span>高 ' + d.h + '</span>' +
+        '<span>低 ' + d.l + '</span>' +
+        '<span>收 ' + d.c + '</span>' +
+        '<span class="' + cls + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span>';
+      tip.hidden = false;
+      // 贴着鼠标走，但右边界压在绘图区边上——再往右就盖住价格刻度了
+      var maxPct = plotW / 620;
+      var pct = Math.max(0, Math.min(maxPct, (clientX - box.left) / box.width));
+      tip.style.left = (pct * 100) + '%';
+      // 过了一半就向左展开，否则会顶出绘图区
+      tip.style.transform = 'translateX(' + (pct > 0.5 ? '-100%' : '0') + ')';
+    }
+    function hide() {
+      cross.style.display = 'none';
+      tip.hidden = true;
+    }
+    fig.addEventListener('mousemove', function (e) { show(e.clientX); });
+    fig.addEventListener('mouseleave', hide);
+    fig.addEventListener('touchstart', function (e) {
+      if (e.touches[0]) show(e.touches[0].clientX);
+    }, { passive: true });
+    fig.addEventListener('touchmove', function (e) {
+      if (e.touches[0]) show(e.touches[0].clientX);
+    }, { passive: true });
+    fig.addEventListener('touchend', hide);
+  });
+
   // 支持用网址片段直接打开指定标签页，例如 …/#china-vc
   // 两个用处：把某个板块单独分享给别人；截图工具能定位到指定页面。
   function activateTab(target) {
@@ -1976,23 +2076,58 @@ function renderTickerCard(t: TickerAnalysis, driver?: string): string {
  *
  * viewBox 固定、宽度 100%，所以在手机上也能自适应缩放，不需要额外的响应式处理。
  */
-function renderCandlestick(candles: OHLC[]): string {
-  if (candles.length < 2) return "";
-  const W = 560;
-  const H = 120;
-  const PAD_T = 6;
-  const PAD_B = 14;
+function renderCandlestick(raw: OHLC[]): string {
+  if (raw.length < 2) return "";
+  // date 在整轮跑的时候是 Date 对象，但从边车 JSON 重新渲染（npm run render）
+  // 时是字符串——JSON 没有日期类型。不统一的话 getMonth() 直接报错，
+  // 2026-12-14 实测 npm run render 必崩。这里统一成 Date。
+  const candles: OHLC[] = raw.map((c) => ({
+    ...c,
+    date: c.date instanceof Date ? c.date : new Date(c.date),
+  }));
+  // 右侧留出价格刻度，底部留出日期刻度
+  const W = 620;
+  const H = 150;
+  const PAD_T = 8;
+  const PAD_B = 18;
+  const PAD_R = 46;
   const plotH = H - PAD_T - PAD_B;
+  const plotW = W - PAD_R;
 
-  const highs = candles.map((c) => c.high);
-  const lows = candles.map((c) => c.low);
-  const hi = Math.max(...highs);
-  const lo = Math.min(...lows);
+  const hi = Math.max(...candles.map((c) => c.high));
+  const lo = Math.min(...candles.map((c) => c.low));
   const span = hi - lo || 1;
   const y = (v: number) => PAD_T + ((hi - v) / span) * plotH;
 
-  const slot = W / candles.length;
+  const slot = plotW / candles.length;
   const bodyW = Math.max(slot * 0.62, 1);
+
+  // 横向网格线 + 右侧价格刻度。5 档（含首尾）在 150px 高度上不至于拥挤
+  const LEVELS = 5;
+  const grid = Array.from({ length: LEVELS }, (_, i) => {
+    const v = hi - (span * i) / (LEVELS - 1);
+    const yy = y(v);
+    return (
+      `<line class="k-grid" x1="0" x2="${plotW}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/>` +
+      `<text class="k-axis" x="${plotW + 4}" y="${(yy + 3).toFixed(1)}">${fmtNum(v)}</text>`
+    );
+  }).join("");
+
+  // 底部日期刻度：每逢月份变化打一个，避免 62 根全标上去糊成一片
+  let prevMonth = -1;
+  const xAxis = candles
+    .map((c, i) => {
+      const m = c.date.getMonth();
+      if (m === prevMonth) return "";
+      prevMonth = m;
+      const cx = slot * (i + 0.5);
+      if (cx > plotW - 18) return ""; // 太靠右会和价格刻度叠上
+      // 最左边那个居中对齐会被画布裁掉一半，改成左对齐贴边
+      const anchor = cx < 14 ? "start" : "middle";
+      const x = cx < 14 ? 1 : cx;
+      return `<text class="k-axis" x="${Number(x).toFixed(1)}" y="${H - 5}" text-anchor="${anchor}">${m + 1}月</text>`;
+    })
+    .join("");
 
   const bars = candles
     .map((c, i) => {
@@ -2003,7 +2138,7 @@ function renderCandlestick(candles: OHLC[]): string {
       const yO = y(c.open);
       const yC = y(c.close);
       const top = Math.min(yO, yC);
-      // 平盘时实体高度会是 0，撑成 1px 否则这根蜡烛会整个消失
+      // 平盘时实体高度是 0，撑成 1px 否则这根蜡烛会整个消失
       const h = Math.max(Math.abs(yC - yO), 1);
       return (
         `<line class="${cls}" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${y(c.high).toFixed(1)}" y2="${y(c.low).toFixed(1)}" stroke-width="1"/>` +
@@ -2012,16 +2147,31 @@ function renderCandlestick(candles: OHLC[]): string {
     })
     .join("");
 
+  // 鼠标跟随的十字线，默认隐藏，由下方脚本控制
+  const crosshair =
+    `<line class="k-cross" x1="0" x2="0" y1="${PAD_T}" y2="${PAD_T + plotH}" style="display:none"/>`;
+
+  // 每根蜡烛的数据塞进 data 属性，交给脚本读。只带必要字段，
+  // 62 根 × 13 张图也不过几十 KB，相对整页 150KB 可以接受。
+  const data = candles
+    .map((c) => ({
+      d: `${c.date.getFullYear()}-${String(c.date.getMonth() + 1).padStart(2, "0")}-${String(c.date.getDate()).padStart(2, "0")}`,
+      o: c.open,
+      h: c.high,
+      l: c.low,
+      c: c.close,
+    }));
+
   const first = candles[0];
   const lastC = candles[candles.length - 1];
   const pct = ((lastC.close - first.close) / first.close) * 100;
-  const d = (c: OHLC) =>
-    `${c.date.getMonth() + 1}/${c.date.getDate()}`;
+  const d = (c: OHLC) => `${c.date.getMonth() + 1}/${c.date.getDate()}`;
 
-  return `<figure class="k-chart">
+  return `<figure class="k-chart" data-k='${escapeHtml(JSON.stringify(data))}' data-plotw="${plotW}" data-slot="${slot.toFixed(4)}">
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="近三个月日线">
-      ${bars}
+      ${grid}${bars}${xAxis}${crosshair}
     </svg>
+    <div class="k-tip" hidden></div>
     <figcaption class="k-caption">
       <span>${d(first)} → ${d(lastC)}</span>
       <span class="${pct >= 0 ? "pos" : "neg"}">区间 ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%</span>

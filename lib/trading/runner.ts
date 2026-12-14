@@ -1,6 +1,7 @@
 import { analyzeTicker, type TickerAnalysis } from "./signals";
 import { WATCHLIST } from "./watchlist";
 import { fetchTickerData } from "./tencent";
+import { fetchFxQuotes, fxToRawData, isFxSymbol } from "./sina-fx";
 
 /**
  * Fetch + analyze the entire watchlist in parallel. Failures are
@@ -26,9 +27,27 @@ export async function analyzeWatchlist(): Promise<TickerAnalysis[]> {
   // 窗口比单轮耗时长得多，36 个请求已经贴着上限吃掉了大部分预算。只要当天
   // 还有任何额外操作（手动重跑、regen-trading、调试），就会把行情数据打掉。
   // 900ms 让整轮摊到约 32 秒，相对整轮 20 多分钟仍然可以忽略。
+  // 汇率走新浪，一个请求拿齐三条——腾讯那个接口不支持外汇代码（12-14 实测
+  // 三条全军覆没）。放在循环外先取，避免在串行节流里白等三轮。
+  const fxSymbols = WATCHLIST.filter((d) => isFxSymbol(d.symbol)).map(
+    (d) => d.symbol,
+  );
+  const fxQuotes = await fetchFxQuotes(fxSymbols);
+
   const out: TickerAnalysis[] = [];
   let failed = 0;
   for (const def of WATCHLIST) {
+    // 汇率已经在上面批量取过，不走腾讯也不占节流间隔
+    if (isFxSymbol(def.symbol)) {
+      const q = fxQuotes.get(def.symbol);
+      if (q) {
+        out.push(analyzeTicker(def, fxToRawData(q)));
+      } else {
+        console.warn(`[trading] ${def.symbol}（${def.displayName}）无数据`);
+        failed++;
+      }
+      continue;
+    }
     try {
       const raw = await fetchTickerData(def.symbol);
       if (!raw) {
