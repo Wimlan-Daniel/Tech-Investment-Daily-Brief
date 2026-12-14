@@ -15,23 +15,84 @@ type Source = "sina" | "tencent";
 /**
  * 每个标的的主源。另一家做兜底。
  *
- * 2026-12-14 之前 36 个标的全压在腾讯上，当天 WAF 封了一整天，整个板块瘫掉。
- * 改成按市场分流有两个好处：腾讯的请求数从 33 砍到 16，本身就离限流阈值远了；
- * 而且任何一家挂掉都还有另一家接。
+ * 2026-12-14 之前 36 条全压在腾讯上，当天 WAF 封了一整天，整个板块瘫掉，
+ * 手动重跑也救不回来。单源就是单点故障。
  *
- *   A 股 + A 股指数（17 条）→ 新浪主、腾讯备
- *     新浪这条路支持 datalen，响应几十 KB，比腾讯还轻。
- *   美股 + 美股指数（12 条）→ 腾讯主、新浪备
- *     新浪美股接口不认 datalen，单个响应约 945KB（AAPL 回到 1984 年），
- *     常态用它太浪费，只在腾讯失败时顶上。
- *   港股（6 条）→ 只有腾讯
- *     新浪的 HK_MinKService 一律报 "Service not valid"，没找到可用路径。
- *     这 6 条目前没有兜底，腾讯挂就是空，见 sina-kline.ts 顶部说明。
+ *   A 股指数（6 条）→ 新浪主、腾讯备
+ *     指数不除权，实测两边 260 根收盘价分毫不差，换源零风险。
+ *     新浪这条路还支持 datalen，响应几十 KB，比腾讯轻。
+ *   其余（A 股个股、港股、美股）→ 腾讯主、新浪备
  *   汇率（3 条）→ 新浪 hq 接口，一个请求拿齐，走单独的 sina-fx.ts
+ *
+ * ── 为什么个股不跟着走新浪 ──────────────────────────────────────
+ * 一开始把 17 条 A 股全切到新浪，为的是多卸载腾讯的请求量。实测否掉了：
+ * 新浪不复权，腾讯是前复权，个股序列里的除权缺口只有腾讯填上了——
+ *   sh688256  新浪 2026-05-08 -36.7%，腾讯无
+ *   sz300502  新浪 2026-06-11 -31.9%，腾讯无
+ * 科创板跌停是 20%，-36.7% 物理上不可能是真跌，就是没复权。这种缺口会把
+ * sma200 和 52 周高低点算歪。用户留着技术面是为了学东西，不能喂错数。
+ * （两边都有的 ±15~20% 是真的涨跌停，20.0% 正好顶着创业板限价，已核对。）
+ *
+ * 所以只把"换源零代价"的指数挪走。腾讯请求数 33 → 27，减得不多，但真正
+ * 的收益在兜底：腾讯再被封时，A 股个股和美股会退到新浪，技术面略有偏差
+ * 但有数；只有港股 6 条还是空白——新浪的 HK_MinKService 一律报
+ * "Service not valid"，没找到可用路径，见 sina-kline.ts 顶部。
  */
+const SINA_PRIMARY = new Set([
+  "sh000001",
+  "sz399001",
+  "sh000300",
+  "sz399006",
+  "sh000688",
+  "sh000905",
+]);
+
 function primarySourceOf(code: string): Source {
-  if (code.startsWith("sh") || code.startsWith("sz")) return "sina";
-  return "tencent";
+  return SINA_PRIMARY.has(code) ? "sina" : "tencent";
+}
+
+/**
+ * 砍掉拆股/除权断点之前的所有日线。
+ *
+ * 2026-12-14 发现 usSOXX.OQ 在 2026-11-05 单日 -70.7%，腾讯和新浪都这样——
+ * 两家都没给这只 ETF 复权。后果是现价 133.75 而 sma200 算出 450.4，52 周
+ * 高低点同样废掉，K 线图上一道断崖。
+ *
+ * 单日超过 50% 的跌幅不可能是真实行情：A 股跌停 20%，美股再惨的财报也到不了
+ * 这个量级，只有拆股和除权会这样。所以在断点处截断，宁可条数不够让 sma200
+ * 返回 null，也不输出一个错的数字——跟项目里「找不到就不输出，不编造」一致。
+ *
+ * 阈值定在 50% 而不是 35%：个股真有可能单日 -40%（暴雷财报），不能误伤。
+ */
+const SPLIT_JUMP = 0.5;
+
+export function dropPreSplitBars(
+  raw: TickerRawData,
+  displayName: string,
+): TickerRawData {
+  const cs = raw.candles;
+  let cut = 0;
+  for (let i = 1; i < cs.length; i++) {
+    const prev = cs[i - 1].close;
+    if (!(prev > 0)) continue;
+    if (Math.abs(cs[i].close / prev - 1) > SPLIT_JUMP) cut = i; // 取最近的一处
+  }
+  if (cut === 0) return raw;
+
+  const kept = cs.slice(cut);
+  const when = cs[cut].date.toLocaleDateString("sv-SE");
+  console.warn(
+    `[trading] ${raw.symbol}（${displayName}）${when} 单日跳变超过 ` +
+      `${SPLIT_JUMP * 100}%，判定为拆股/除权且数据源未复权；` +
+      `已丢弃该日之前的 ${cut} 根日线，只留 ${kept.length} 根`,
+  );
+  return {
+    ...raw,
+    regularMarketPrice: kept[kept.length - 1].close,
+    fiftyTwoWeekHigh: Math.max(...kept.map((c) => c.high)),
+    fiftyTwoWeekLow: Math.min(...kept.map((c) => c.low)),
+    candles: kept,
+  };
 }
 
 const FETCHERS: Record<
@@ -125,7 +186,7 @@ export async function analyzeWatchlist(): Promise<TickerAnalysis[]> {
     }
     try {
       const raw = await fetchWithFallback(def.symbol, def.displayName);
-      if (raw) out.push(analyzeTicker(def, raw));
+      if (raw) out.push(analyzeTicker(def, dropPreSplitBars(raw, def.displayName)));
       else {
         console.warn(`[trading] ${def.symbol}（${def.displayName}）无数据`);
         failed++;
